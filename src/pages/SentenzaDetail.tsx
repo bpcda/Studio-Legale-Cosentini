@@ -1,3 +1,4 @@
+import Byline from "@/components/Byline";
 import type { Sentence } from "@/lib/editorial";
 import { Link } from "react-router-dom";
 import { usePublicPage } from "@/hooks/usePublicPage";
@@ -85,9 +86,7 @@ const SentenzaDetail = () => {
                   year: "numeric",
                 })}
               </div>
-              {sentence.author_name && (
-                <span className="italic">· di {sentence.author_name}</span>
-              )}
+              <Byline name={sentence.author_name} />
             </div>
 
             {sentence.tags?.length > 0 && (

@@ -1,9 +1,16 @@
+import { authorPath } from "@/lib/editorial";
 import { Helmet } from "react-helmet-async";
 
 const SITE_NAME = "Studio Legale Cosentini";
 const BASE_URL = "https://www.cosentini.it";
 const DEFAULT_DESCRIPTION =
   "Studio Legale Cosentini a Napoli. Consulenza sui Modelli 231 e assistenza in diritto amministrativo e civile, recupero crediti, trust e wealth management.";
+
+function personSchema(person: { name: string }) {
+  const path = authorPath(person.name);
+  const url = path ? BASE_URL + path : undefined;
+  return { "@type": "Person", "@id": url, url, ...person };
+}
 
 interface SEOProps {
   title?: string;
@@ -12,7 +19,7 @@ interface SEOProps {
   type?: "website" | "article";
   articleDate?: string;
   articleModified?: string;
-  people?: { name: string; jobTitle?: string }[];
+  people?: { name: string; jobTitle?: string; image?: string }[];
   articleAuthor?: string;
   noindex?: boolean;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
@@ -39,7 +46,7 @@ const SEO = ({
     name: SITE_NAME,
     url: BASE_URL,
     description: DEFAULT_DESCRIPTION,
-    member: people?.map(person => ({ "@type": "Person", ...person })),
+    member: people?.map(personSchema),
     areaServed: { "@type": "Country", name: "Italia" },
     address: {
       "@type": "PostalAddress",
@@ -69,7 +76,7 @@ const SEO = ({
         mainEntityOfPage: url,
         dateModified: articleModified && Date.parse(articleModified) >= Date.parse(articleDate) ? articleModified : undefined,
         datePublished: articleDate,
-        ...(articleAuthor && { author: { "@type": "Person", name: articleAuthor } }),
+        ...(articleAuthor && { author: personSchema({ name: articleAuthor }) }),
         publisher: { "@type": "Organization", name: SITE_NAME },
         url,
       }

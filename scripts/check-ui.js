@@ -41,6 +41,18 @@ try {
         await page.screenshot({path: process.env.SHOTS + "/" + width + "-" + i + ".png"});
       }
     }
+    const signed = paths.find(path => path.startsWith("/articoli/riforma-d-lgs-231-"));
+    if (signed) {
+      await page.goto(signed);
+      await page.locator('a[rel="author"]').click();
+      await page.waitForURL("**/lo-studio#sergio-cosentini");
+      await page.waitForFunction(() => {
+        const card = document.getElementById("sergio-cosentini");
+        if (!card || getComputedStyle(card.closest("[data-reveal]")).opacity !== "1") return false;
+        const bounds = card.getBoundingClientRect();
+        return bounds.top >= 54 && bounds.bottom <= innerHeight;
+      });
+    }
     await page.goto("/");
     if (width < 768) await page.locator("nav button").click();
     await page.getByRole("link", { name: "Lo Studio", exact: true }).click();

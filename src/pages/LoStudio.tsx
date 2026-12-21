@@ -1,3 +1,4 @@
+import { authorAnchor } from "@/lib/editorial";
 import { Phone, Mail, MapPin, ChevronRight, ArrowLeft } from "lucide-react";
 import SEO from "@/components/SEO";
 import { Link } from "react-router-dom";
@@ -30,7 +31,7 @@ const LoStudio = () => {
         title="Lo Studio"
         description="Scopri lo Studio Legale Cosentini: chi siamo, le nostre competenze e il nostro team di avvocati a Napoli."
         path="/lo-studio"
-        people={members.map(m => ({ name: m.full_name, jobTitle: m.role_title || undefined }))}
+        people={members.map(m => ({ name: m.full_name, jobTitle: m.role_title || undefined, image: m.photo_url || undefined }))}
       />
       {/* Nav */}
       <nav className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-border">
@@ -121,8 +122,9 @@ const LoStudio = () => {
               {members.map((member, i) => (
                 <ScrollReveal key={member.id} delay={i * 80}>
                   <button
+                    id={authorAnchor(member.full_name)}
                     onClick={() => setSelectedMember(member)}
-                    className="w-full text-left group rounded-xl border border-border bg-background overflow-hidden hover:shadow-lg hover:shadow-foreground/5 transition-shadow duration-300 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+                    className="scroll-mt-20 w-full text-left group rounded-xl border border-border bg-background overflow-hidden hover:shadow-lg hover:shadow-foreground/5 transition-shadow duration-300 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                   >
                     {member.photo_url ? (
                       <div className="aspect-[4/3] overflow-hidden">

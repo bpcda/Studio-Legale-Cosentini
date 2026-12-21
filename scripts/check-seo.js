@@ -59,6 +59,13 @@ for (const path of paths) {
     assert.equal(doc.querySelector('a[href="tel:+390698357515"]'), null, path);
   }
   if (path === "/") assert.doesNotMatch(one("h1").parentElement.textContent, /1998|due sedi|venticinque anni/i);
+  const profile = "/lo-studio#sergio-cosentini";
+  if (path === "/lo-studio") {
+    const card = one("#sergio-cosentini");
+    const person = ld.member.find(p => p["@id"] === origin + profile);
+    assert.equal(person.name, card.querySelector("h3").textContent);
+    assert.equal(person.image, card.querySelector("img")?.src);
+  }
   const heading = one("h1").textContent.trim();
   if (path.split("/").length === 3) {
     assert.equal(ld["@type"], "Article");
@@ -66,6 +73,10 @@ for (const path of paths) {
     assert.equal(ld.headline, heading);
     assert.ok(Date.parse(ld.datePublished));
     if (ld.author) assert.ok(doc.body.textContent.includes(ld.author.name));
+    if (["Avv. Sergio Cosentini", "Sergio Cosentini"].includes(ld.author?.name)) {
+      assert.equal(ld.author["@id"], origin + profile);
+      assert.equal(one('a[rel="author"]').getAttribute("href"), profile);
+    }
   }
   const text = one("#root").textContent.replace(/\s+/g," ").trim();
   assert.ok(text.length > 150);

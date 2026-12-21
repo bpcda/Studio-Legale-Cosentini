@@ -30,6 +30,8 @@ export function usePublicPage<T>() {
     const restore = (event: PageTransitionEvent) => { if (event.persisted) refresh(); };
     window.addEventListener("pageshow", restore);
     return () => {
+      // Discard the previous route on exit so returning always reads current publications.
+      queries.removeQueries({ queryKey: ["page", path], exact: true });
       channel?.close();
       unsubscribe?.();
       window.removeEventListener("pageshow", restore);

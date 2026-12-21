@@ -28,3 +28,13 @@ export interface SentenceCard extends Entry {
 export interface Sentence extends SentenceCard {
   description: string;
 }
+
+// Only match the verified bylines, never a partial name or a list of authors.
+export function authorAnchor(name: string) {
+  return /^(?:avv\.\s+)?sergio\s+cosentini$/i.test(name.trim()) ? "sergio-cosentini" : undefined;
+}
+
+export function authorPath(name: string) {
+  const anchor = authorAnchor(name);
+  return anchor ? `/lo-studio#${anchor}` : undefined;
+}

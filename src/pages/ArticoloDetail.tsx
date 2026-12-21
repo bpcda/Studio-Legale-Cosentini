@@ -1,3 +1,4 @@
+import Byline from "@/components/Byline";
 import type { Article } from "@/lib/editorial";
 import { Link } from "react-router-dom";
 import { usePublicPage } from "@/hooks/usePublicPage";
@@ -83,9 +84,7 @@ const ArticoloDetail = () => {
                   day: "2-digit", month: "long", year: "numeric",
                 })}
               </div>
-              {article.author_name && (
-                <span className="italic">· di {article.author_name}</span>
-              )}
+              <Byline name={article.author_name} />
             </div>
 
             {article.tags?.length > 0 && (
