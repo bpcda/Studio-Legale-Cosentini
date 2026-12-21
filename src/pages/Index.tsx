@@ -73,37 +73,9 @@ const Index = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const { data: articles = [], isLoading: articlesLoading } = usePublicPage<ArticleCard[]>();
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "LegalService",
-    name: "Studio Legale Cosentini",
-    description: "Studio legale con sedi a Napoli e Roma. Assistenza in diritto civile, amministrativo, recupero crediti, trust e wealth management.",
-    url: "https://www.cosentini.it",
-    telephone: ["+390817511775", "+390698357515"],
-    email: "avvocato@cosentini.it",
-    address: [
-      {
-        "@type": "PostalAddress",
-        addressLocality: "Napoli",
-        addressCountry: "IT",
-      },
-      {
-        "@type": "PostalAddress",
-        addressLocality: "Roma",
-        addressCountry: "IT",
-      },
-    ],
-    areaServed: { "@type": "Country", name: "Italia" },
-    knowsLanguage: ["it", "en"],
-    slogan: "Rem tene verba sequentur",
-  };
-
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
-      <SEO
-        path="/"
-        jsonLd={jsonLd}
-      />
+      <SEO path="/" />
 
       {/* Top bar with contacts — always visible */}
       <div className="bg-primary text-primary-foreground/80 text-[11px] tracking-wide py-2.5 border-b border-primary-foreground/10">
@@ -112,11 +84,6 @@ const Index = () => {
             <a href="tel:+390817511775" className="flex items-center gap-2 hover:text-primary-foreground transition-colors">
               <span className="uppercase text-primary-foreground/50 tracking-[0.18em]">Napoli</span>
               <span>081 7511775</span>
-            </a>
-            <span className="text-primary-foreground/20">·</span>
-            <a href="tel:+390698357515" className="flex items-center gap-2 hover:text-primary-foreground transition-colors">
-              <span className="uppercase text-primary-foreground/50 tracking-[0.18em]">Roma</span>
-              <span>06 98357515</span>
             </a>
           </div>
           <a href="mailto:avvocato@cosentini.it" className="hover:text-primary-foreground transition-colors">
@@ -231,7 +198,7 @@ const Index = () => {
                 style={{ animationDelay: "80ms" }}
               >
                 <span className="inline-block w-8 h-px bg-primary-foreground/40" />
-                Napoli · Roma · dal 1998
+                Napoli
               </p>
               <h1
                 className="font-serif font-light text-primary-foreground leading-[1.02] mb-10 opacity-0 animate-fade-in-up text-5xl md:text-7xl lg:text-[5.5rem] tracking-tight"
@@ -252,8 +219,7 @@ const Index = () => {
                 style={{ animationDelay: "440ms" }}
               >
                 Una boutique legale italiana dedicata alla consulenza
-                strategica per imprese, patrimoni e persone. Oltre venticinque
-                anni di esperienza, due sedi, un'unica idea di professione.
+                strategica per imprese, patrimoni e persone.
               </p>
               <div
                 className="flex flex-wrap items-center gap-8 opacity-0 animate-fade-in-up"
@@ -482,12 +448,6 @@ const Index = () => {
                     >
                       <span className="flex items-center gap-2"><Phone size={13} strokeWidth={1.5} /> Napoli — 081 7511775</span>
                     </a>
-                    <a
-                      href="tel:+390698357515"
-                      className="inline-flex items-center justify-between gap-3 text-sm tracking-wide text-primary-foreground/70 hover:text-primary-foreground transition-colors"
-                    >
-                      <span className="flex items-center gap-2"><Phone size={13} strokeWidth={1.5} /> Roma — 06 98357515</span>
-                    </a>
                   </div>
                 </div>
               </div>
@@ -506,21 +466,17 @@ const Index = () => {
               <Logo className="h-12 w-auto mb-5" />
               <p className="text-muted-foreground text-[15px] italic font-serif mb-3">« Rem tene, verba sequentur »</p>
               <p className="text-muted-foreground text-[13px] font-light leading-relaxed max-w-sm">
-                Studio Legale Cosentini — boutique legale con sedi a
-                Napoli e Roma. Consulenza strategica per imprese,
+                Studio Legale Cosentini — boutique legale con sede a
+                Napoli. Consulenza strategica per imprese,
                 patrimoni e persone.
               </p>
             </div>
 
-            <div className="md:col-span-2">
+            <div className="md:col-span-3">
               <p className="eyebrow mb-4">Napoli</p>
               <a href="tel:+390817511775" className="block text-foreground text-[14px] font-light hover:text-accent transition-colors">081 7511775</a>
             </div>
-            <div className="md:col-span-2">
-              <p className="eyebrow mb-4">Roma</p>
-              <a href="tel:+390698357515" className="block text-foreground text-[14px] font-light hover:text-accent transition-colors">06 98357515</a>
-            </div>
-            <div className="md:col-span-3">
+            <div className="md:col-span-4">
               <p className="eyebrow mb-4">Email</p>
               <a href="mailto:avvocato@cosentini.it" className="block text-foreground text-[14px] font-light hover:text-accent transition-colors break-all">
                 avvocato@cosentini.it

@@ -3,7 +3,7 @@ import { Helmet } from "react-helmet-async";
 const SITE_NAME = "Studio Legale Cosentini";
 const BASE_URL = "https://www.cosentini.it";
 const DEFAULT_DESCRIPTION =
-  "Studio Legale Cosentini. Assistenza legale in diritto civile, amministrativo, recupero crediti, trust e wealth management. Sedi a Napoli e Roma.";
+  "Studio Legale Cosentini a Napoli. Consulenza sui Modelli 231 e assistenza in diritto amministrativo e civile, recupero crediti, trust e wealth management.";
 
 interface SEOProps {
   title?: string;
@@ -30,7 +30,7 @@ const SEO = ({
   noindex = false,
   jsonLd,
 }: SEOProps) => {
-  const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} — Avvocati Napoli e Roma`;
+  const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} — Avvocati a Napoli`;
   const url = `${BASE_URL}${path}`;
 
   const organizationLd = {
@@ -40,20 +40,18 @@ const SEO = ({
     url: BASE_URL,
     description: DEFAULT_DESCRIPTION,
     member: people?.map(person => ({ "@type": "Person", ...person })),
-    areaServed: ["Napoli", "Roma", "Italia"],
-    address: [
-      {
-        "@type": "PostalAddress",
-        addressLocality: "Napoli",
-        addressCountry: "IT",
-      },
-      {
-        "@type": "PostalAddress",
-        addressLocality: "Roma",
-        addressCountry: "IT",
-      },
-    ],
+    areaServed: { "@type": "Country", name: "Italia" },
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Napoli",
+      addressCountry: "IT",
+    },
+    telephone: "+390817511775",
+    email: "avvocato@cosentini.it",
+    knowsLanguage: ["it", "en"],
+    slogan: "Rem tene verba sequentur",
     serviceType: [
+      "Modelli organizzativi 231",
       "Diritto Civile",
       "Diritto Amministrativo",
       "Recupero Crediti",

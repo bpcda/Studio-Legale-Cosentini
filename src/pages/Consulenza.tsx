@@ -143,7 +143,7 @@ const Consulenza = () => {
     <div className="min-h-screen bg-background">
       <SEO
         title="Richiedi una Consulenza"
-        description="Richiedi una consulenza legale allo Studio Legale Cosentini. Disponibile in presenza a Napoli e Roma o in videoconferenza."
+        description="Richiedi una consulenza legale allo Studio Legale Cosentini. Disponibile in presenza a Napoli o in videoconferenza."
         path="/consulenza"
       />
       {/* Header */}
@@ -207,7 +207,7 @@ const Consulenza = () => {
                     <div>
                       <p className="font-medium text-foreground text-sm">Di persona</p>
                       <p className="text-muted-foreground text-sm leading-relaxed mt-1">
-                        Presso la sede di Napoli o Roma, in base alle disponibilità dello Studio.
+                        Presso la sede di Napoli, in base alle disponibilità dello Studio.
                       </p>
                     </div>
                   </div>
@@ -217,10 +217,6 @@ const Consulenza = () => {
                   <a href="tel:+390817511775" className="flex items-center gap-3 text-sm text-muted-foreground hover:text-foreground transition-colors">
                     <Phone size={14} />
                     Napoli: 081 751 1775
-                  </a>
-                  <a href="tel:+390698357515" className="flex items-center gap-3 text-sm text-muted-foreground hover:text-foreground transition-colors">
-                    <Phone size={14} />
-                    Roma: 06 9835 7515
                   </a>
                   <a href="mailto:avvocato@cosentini.it" className="flex items-center gap-3 text-sm text-muted-foreground hover:text-foreground transition-colors">
                     <Mail size={14} />

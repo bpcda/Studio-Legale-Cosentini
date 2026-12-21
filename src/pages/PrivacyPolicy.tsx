@@ -34,7 +34,7 @@ const PrivacyPolicy = () => {
           <section>
             <h2 className="text-lg font-medium text-foreground mb-3">1. Titolare del trattamento</h2>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Il Titolare del trattamento dei dati è <strong className="text-foreground">Studio Legale Cosentini</strong>, con sedi operative a Napoli e Roma. 
+              Il Titolare del trattamento dei dati è <strong className="text-foreground">Studio Legale Cosentini</strong>, con sede operativa a Napoli.
               Per qualsiasi richiesta relativa al trattamento dei dati personali è possibile contattarci all'indirizzo email: <a href="mailto:avvocato@cosentini.it" className="text-accent hover:underline">avvocato@cosentini.it</a>.
             </p>
           </section>

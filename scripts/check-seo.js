@@ -50,6 +50,15 @@ for (const path of paths) {
   }
   assert.ok(!doc.querySelector('meta[name=robots]') && !/lorem ipsum/i.test(body));
   const ld = JSON.parse(one('script[type="application/ld+json"]').textContent);
+  if (ld["@type"] === "LegalService") {
+    assert.equal(ld.address.addressLocality, "Napoli", path);
+    assert.equal(ld.telephone, "+390817511775", path);
+  }
+  if (["/", "/lo-studio", "/consulenza", "/privacy-policy"].includes(path)) {
+    assert.doesNotMatch(title + " " + desc, /\bRoma\b/i, path);
+    assert.equal(doc.querySelector('a[href="tel:+390698357515"]'), null, path);
+  }
+  if (path === "/") assert.doesNotMatch(one("h1").parentElement.textContent, /1998|due sedi|venticinque anni/i);
   const heading = one("h1").textContent.trim();
   if (path.split("/").length === 3) {
     assert.equal(ld["@type"], "Article");

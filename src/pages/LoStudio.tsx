@@ -28,7 +28,7 @@ const LoStudio = () => {
     <div className="min-h-screen bg-background">
       <SEO
         title="Lo Studio"
-        description="Scopri lo Studio Legale Cosentini: chi siamo, le nostre competenze e il nostro team di avvocati a Napoli e Roma."
+        description="Scopri lo Studio Legale Cosentini: chi siamo, le nostre competenze e il nostro team di avvocati a Napoli."
         path="/lo-studio"
         people={members.map(m => ({ name: m.full_name, jobTitle: m.role_title || undefined }))}
       />
@@ -72,7 +72,7 @@ const LoStudio = () => {
               style={{ animationDelay: "400ms" }}
             >
               Assistenza e consulenza legale qualificata con esperienza consolidata.
-              Sedi operative a Napoli e Roma, operiamo su tutto il territorio nazionale.
+              Da Napoli operiamo su tutto il territorio nazionale.
             </p>
           </div>
         </div>
@@ -93,7 +93,7 @@ const LoStudio = () => {
               <p className="text-muted-foreground leading-relaxed text-base md:text-lg max-w-2xl mx-auto" style={{ overflowWrap: "break-word" }}>
                 Lo Studio Legale Cosentini offre ai propri clienti la garanzia che le attività
                 di assistenza e consulenza derivano dalla diretta esperienza dei suoi componenti.
-                Con sedi operative a Napoli e Roma, lo studio opera su tutto il territorio nazionale
+                Con sede a Napoli, lo studio opera su tutto il territorio nazionale
                 con un approccio rigoroso e orientato ai risultati.
               </p>
             </div>
@@ -174,7 +174,7 @@ const LoStudio = () => {
             </div>
           </ScrollReveal>
 
-          <div className="grid sm:grid-cols-3 gap-6">
+          <div className="grid sm:grid-cols-2 gap-6 max-w-3xl mx-auto">
             <ScrollReveal delay={0}>
               <a href="tel:+390817511775" className="block group">
                 <div className="p-6 rounded-lg bg-card border border-border hover:shadow-lg hover:shadow-foreground/5 transition-shadow duration-300">
@@ -185,15 +185,6 @@ const LoStudio = () => {
               </a>
             </ScrollReveal>
             <ScrollReveal delay={80}>
-              <a href="tel:+390698357515" className="block group">
-                <div className="p-6 rounded-lg bg-card border border-border hover:shadow-lg hover:shadow-foreground/5 transition-shadow duration-300">
-                  <Phone size={20} className="text-accent mb-4" />
-                  <p className="font-medium text-foreground text-sm mb-1">Sede di Roma</p>
-                  <p className="text-foreground font-semibold">06 98357515</p>
-                </div>
-              </a>
-            </ScrollReveal>
-            <ScrollReveal delay={160}>
               <a href="mailto:avvocato@cosentini.it" className="block group">
                 <div className="p-6 rounded-lg bg-card border border-border hover:shadow-lg hover:shadow-foreground/5 transition-shadow duration-300">
                   <Mail size={20} className="text-accent mb-4" />
