@@ -68,7 +68,14 @@ try {
     }
     await page.getByRole("link", { name: "Lo Studio", exact: true }).click();
     await page.getByRole("button", { name: /Sergio Cosentini/ }).click();
-    await page.getByRole("dialog").waitFor();
+    const dialog = page.getByRole("dialog");
+    await dialog.waitFor();
+    assert.equal(await dialog.locator("button[aria-pressed]").count(), 4);
+    for (const thumb of await dialog.locator("button[aria-pressed]").all()) {
+      await thumb.click();
+      await dialog.locator("img[alt]:not([alt=''])").evaluate(img => img.decode());
+      assert.equal(await thumb.getAttribute("aria-pressed"), "true");
+    }
     await page.keyboard.press("Escape");
     for (const section of ["articoli", "sentenze-commentate"]) {
       await page.goto("/" + section);

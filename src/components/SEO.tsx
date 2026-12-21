@@ -7,7 +7,7 @@ const BASE_URL = "https://www.cosentini.it";
 const DEFAULT_DESCRIPTION =
   "Studio Legale Cosentini a Napoli. Consulenza sui Modelli 231 e assistenza in diritto amministrativo e civile, recupero crediti, trust e wealth management.";
 
-function personSchema(person: { name: string }) {
+function personSchema(person: { name: string; image?: string }) {
   const path = authorPath(person.name);
   const url = path ? BASE_URL + path : undefined;
   return { "@type": "Person", "@id": url, url, ...person };
@@ -47,7 +47,9 @@ const SEO = ({
     name: SITE_NAME,
     url: BASE_URL,
     description: DEFAULT_DESCRIPTION,
-    member: people?.map(personSchema),
+    member: people?.map(person => personSchema({
+      ...person, image: person.image ? new URL(person.image, BASE_URL).href : undefined,
+    })),
     areaServed: { "@type": "Country", name: "Italia" },
     address: {
       "@type": "PostalAddress",

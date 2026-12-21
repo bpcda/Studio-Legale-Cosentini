@@ -4,7 +4,7 @@ import SEO from "@/components/SEO";
 import PublicationList from "@/components/PublicationList";
 import { usePublicPage } from "@/hooks/usePublicPage";
 import type { ArticleCard } from "@/lib/editorial";
-import portrait from "@/assets/ritratto-preview.webp";
+import portrait from "@/assets/sergio-napoli.webp";
 
 const services = [
   {
@@ -48,7 +48,7 @@ export default function Index() {
     <>
       <SEO path="/" />
       <section className="hero" aria-labelledby="name">
-        <img className="portrait" src={portrait} width="1672" height="941" alt="" loading="eager" />
+        <img className="portrait" src={portrait} width="1672" height="941" alt="Avv. Sergio Cosentini" loading="eager" />
         <div className="measure">
           <p className="rubric">Napoli</p>
           <h1 id="name">Studio Legale <em>Cosentini</em></h1>

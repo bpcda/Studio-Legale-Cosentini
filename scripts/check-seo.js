@@ -69,7 +69,8 @@ for (const path of paths) {
     const card = one("#sergio-cosentini");
     const person = ld.member.find(p => p["@id"] === origin + profile);
     assert.equal(person.name, card.querySelector("h3").textContent);
-    assert.equal(person.image, card.querySelector("img")?.src);
+    const portrait = card.querySelector("img");
+    assert.equal(person.image, portrait ? new URL(portrait.src, origin).href : undefined);
   }
   const heading = one("h1").textContent.trim();
   if (path.split("/").length === 3) {
