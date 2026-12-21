@@ -1,13 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assignSlug, cleanBody } from "./content.js";
+import { publicationId } from "../src/lib/publication.js";
+import { cleanBody } from "./content.js";
 
-test("preserves slugs across title edits and resolves collisions", () => {
-  const registry = {};
-  assert.equal(assignSlug(registry, "1", "L’attività 231"), "l-attivita-231");
-  assert.equal(assignSlug(registry, "1", "Titolo nuovo"), "l-attivita-231");
-  assert.equal(assignSlug(registry, "2", "L'attività 231"), "l-attivita-231-2");
-  assert.throws(() => assignSlug(registry, "3", "…"));
+test("new IDs are descriptive, unique and fit Appwrite's 36 character limit", () => {
+  const title = "L’attività 231 " + "x".repeat(90);
+  const id = publicationId(title);
+  assert.match(id, /^l-attivita-231-[a-f0-9]{10}$/);
+  assert.ok(id.length <= 36);
+  assert.notEqual(id, publicationId(title));
 });
 
 test("sanitizes rich text, keeps formatting and reserves the page H1", () => {

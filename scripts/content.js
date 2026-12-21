@@ -1,5 +1,6 @@
-import { readFileSync, writeFileSync } from "node:fs";
-import { loadEnv } from "vite";
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { titlePart } from "../src/lib/publication.js";
 import { JSDOM } from "jsdom";
 import createDOMPurify from "dompurify";
 
@@ -34,7 +35,7 @@ export function cleanBody(html) {
   return { html: body.innerHTML, text };
 }
 
-async function list(env, collection) {
+async function list(env, collection, revisionsOnly = false) {
   const { VITE_APPWRITE_ENDPOINT: endpoint, VITE_APPWRITE_PROJECT_ID: project } = env;
   if (!project || !endpoint) throw Error("Set VITE_APPWRITE_ENDPOINT and VITE_APPWRITE_PROJECT_ID");
   const docs = [];
@@ -42,8 +43,9 @@ async function list(env, collection) {
     const url = new URL(endpoint + "/databases/main/collections/" + collection + "/documents");
     const query = (method, value) => url.searchParams.append("queries[]", JSON.stringify({ method, values: [value] }));
     query("limit", 100);
+    if (revisionsOnly) url.searchParams.append("queries[]", JSON.stringify({method: "select", values: ["$id","$updatedAt"]}));
     if (docs.length) query("cursorAfter", docs.at(-1).$id);
-    const res = await fetch(url, { headers: { "X-Appwrite-Project": project }, signal: AbortSignal.timeout(30000) });
+    const res = await fetch(url, { headers: { "X-Appwrite-Project": project, "Cache-Control": "no-cache" }, cache: "no-store", signal: AbortSignal.timeout(8000) });
     if (!res.ok) throw Error(collection + " HTTP " + res.status);
     const { total, documents } = await res.json();
     docs.push(...documents);
@@ -52,84 +54,92 @@ async function list(env, collection) {
   }
 }
 
-export function assignSlug(slugs, id, title) {
-  if (!Object.hasOwn(slugs, id)) {
-    const base = title.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
-      .split(/[^a-z0-9]+/).filter(Boolean).slice(0, 12).join("-");
-    if (!base) throw Error("Missing slug for " + id);
-    let slug = base;
-    for (let i = 2; Object.values(slugs).includes(slug); i++) slug = base + "-" + i;
-    slugs[id] = slug;
-  }
-  return slugs[id];
+const legacy = JSON.parse(read("slugs.json"));
+const pdfExtract = read("69f130e50033be9a8dca.txt").trim();
+
+function slugFor(section, id, title) {
+  if (Object.hasOwn(legacy[section], id)) return legacy[section][id];
+  if (/^[a-z0-9]+(-[a-z0-9]+)*-[a-f0-9]{10}$/.test(id)) return id;
+  // Imports and older dashboard clients may still generate opaque IDs.
+  const key = createHash("sha256").update(id).digest("hex").slice(0, 12);
+  return (titlePart(title).slice(0, 72).replace(/-$/, "") || "pubblicazione") + "-" + key;
 }
 
 function safeUrl(value) {
-  if (value && !/^https?:\/\//i.test(value)) throw Error("Invalid public URL");
-  return value;
+  return /^https?:\/\//i.test(value) ? value : null;
 }
 
-export async function content(mode = "production", update = false) {
-  const env = loadEnv(mode, process.cwd(), "VITE_");
-  const [articles, sentences, members] = await Promise.all(
-    ["articles", "commented_sentences", "team_members"].map(c => list(env, c))
-  );
-  const slugs = JSON.parse(read("slugs.json"));
-  const before = JSON.stringify(slugs);
-  const redirects = JSON.parse(read("wordpress.json"));
-  const pages = new Map();
-  const dates = new Map();
-  const descriptions = new Set();
-  const titles = new Set();
-  pages.set("/lo-studio", members.sort((a,b) => a.display_order - b.display_order)
-    .map(({ $id, full_name, role_title, short_description, long_description, email, phone, photo_url }) =>
-      ({ id: $id, full_name, role_title, short_description, long_description, email, phone, photo_url: safeUrl(photo_url) })));
-
-  for (const [section, docs] of [["articoli", articles], ["sentenze-commentate", sentences]]) {
-    const article = section === "articoli";
-    const cards = [];
-    for (const doc of docs) {
-      const { $id: id, title, author_name, $createdAt: created_at, $updatedAt: updated_at, tags } = doc;
-      if (!/^[\w.-]+$/.test(id) || !title?.trim()) throw Error("Invalid document " + id);
-      const date = article ? doc.date : created_at;
-      const common = { id, title, tags, author_name, date, created_at, updated_at };
-      if (article && doc.external_url) {
-        cards.push({ ...common, excerpt: doc.excerpt, external_url: safeUrl(doc.external_url) });
-        continue;
-      }
-      let body = cleanBody(article ? doc.content : doc.comment);
-      // First paragraph of the signed PDF. Drop the extract when the CMS provides text.
-      if (!body.text && doc.pdf_file_id === "69f130e5000adb16a709" && id === "69f130e50033be9a8dca") {
-        body = cleanBody("<p>" + read(id + ".txt").trim() + "</p>");
-      }
-      if (!body.text || /lorem\s+ipsum/i.test([title, body.text, doc.excerpt].join(" "))) {
-        throw Error("Review empty or placeholder content: " + id);
-      }
-      const slug = assignSlug(slugs[section], id, title);
-      const path = "/" + section + "/" + slug;
-      if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || pages.has(path) || docs.some(d => d.$id === slug)) {
-        throw Error("Invalid or conflicting slug: " + path);
-      }
-      const excerpt = doc.excerpt?.trim() || body.text.split(" ").slice(0, 51).join(" ");
-      const card = { ...common, slug, ...(article ? { excerpt } : { comment: excerpt, pdf_url: safeUrl(doc.pdf_url) }) };
-      cards.push(card);
-      const summary = doc.excerpt?.trim() || body.text;
-      const description = summary.length > 155 ? summary.slice(0, 155).replace(/\s+\S*$/, "") + "…" : summary;
-      if (titles.has(title) || descriptions.has(description)) throw Error("Duplicate metadata: " + path);
-      titles.add(title);
-      descriptions.add(description);
-      pages.set(path, { ...card, description, [article ? "content" : "comment"]: body.html });
-      dates.set(path, new Date(Math.max(Date.parse(updated_at || created_at), Date.parse(date))).toISOString());
-      redirects["/" + section + "/" + id] = path;
-    }
-    for (const id of Object.keys(slugs[section])) {
-      if (!redirects["/" + section + "/" + id]) throw Error("Missing published document, review slug registry: " + id);
-    }
-    cards.sort((a,b) => Date.parse(b.date) - Date.parse(a.date));
-    pages.set("/" + section, cards);
-    if (article) pages.set("/", cards.slice(0, 6));
+function entry(section, doc) {
+  const article = section === "articoli";
+  const { $id: id, title, author_name, $createdAt: created_at, $updatedAt: updated_at, tags } = doc;
+  if (!/^[\w.-]+$/.test(id) || !title?.trim()) return null;
+  const date = article ? doc.date : created_at;
+  if (!Number.isFinite(Date.parse(date))) return null;
+  const common = { id, title, tags, author_name, date, created_at, updated_at };
+  if (article && doc.external_url) {
+    const external_url = safeUrl(doc.external_url);
+    return external_url ? { card: { ...common, excerpt: doc.excerpt, external_url } } : null;
   }
-  if (update) writeFileSync("seo/slugs.json", JSON.stringify(slugs, null, 2) + "\n");
-  else if (mode === "production" && before !== JSON.stringify(slugs)) throw Error("Run npm run seo:slugs and commit new slugs");
+  let body = cleanBody(article ? doc.content : doc.comment);
+  if (!body.text && doc.pdf_file_id === "69f130e5000adb16a709" && id === "69f130e50033be9a8dca") {
+    body = cleanBody("<p>" + pdfExtract + "</p>");
+  }
+  if (!body.text || /lorem\s+ipsum/i.test([title, body.text, doc.excerpt].join(" "))) return null;
+  const slug = slugFor(section, id, title);
+  const excerpt = doc.excerpt?.trim() || body.text.split(" ").slice(0, 51).join(" ");
+  const card = { ...common, slug, ...(article ? { excerpt } : { comment: excerpt, pdf_url: safeUrl(doc.pdf_url) }) };
+  const summary = doc.excerpt?.trim() || body.text;
+  const description = summary.length > 155 ? summary.slice(0, 155).replace(/\s+\S*$/, "") + "…" : summary;
+  const detail = { ...card, description, [article ? "content" : "comment"]: body.html };
+  return { card, detail };
+}
+
+function prepare(section, docs) {
+  const pages = new Map(), dates = new Map(), redirects = new Map();
+  if (section === "lo-studio") {
+    pages.set("/lo-studio", docs.sort((a,b) => a.display_order - b.display_order)
+      .map(({ $id, full_name, role_title, short_description, long_description, email, phone, photo_url }) =>
+        ({ id: $id, full_name, role_title, short_description, long_description, email, phone, photo_url: safeUrl(photo_url) })));
+    return { pages, dates, redirects };
+  }
+  const cards = [];
+  for (const doc of docs) {
+    const item = entry(section, doc);
+    if (!item) {
+      console.warn("Excluded incomplete publication", section, doc.$id);
+      continue;
+    }
+    const { card, detail } = item;
+    cards.push(card);
+    if (!detail) continue;
+    const path = "/" + section + "/" + card.slug;
+    if (pages.has(path)) throw Error("Conflicting slug: " + path);
+    pages.set(path, detail);
+    dates.set(path, new Date(Math.max(Date.parse(card.updated_at || card.created_at), Date.parse(card.date))).toISOString());
+    if (card.id !== card.slug) redirects.set("/" + section + "/" + card.id, path);
+  }
+  cards.sort((a,b) => Date.parse(b.date) - Date.parse(a.date) || Date.parse(b.created_at) - Date.parse(a.created_at));
+  pages.set("/" + section, cards);
+  if (section === "articoli") pages.set("/", cards.slice(0, 6));
   return { pages, dates, redirects };
+}
+
+const collections = { articoli: "articles", "sentenze-commentate": "commented_sentences", "lo-studio": "team_members" };
+const revision = docs => JSON.stringify(docs.map(d => [d.$id, d.$updatedAt]));
+
+// Always consult Appwrite before reusing a snapshot, including after a deletion.
+// Only the public collection needed by this route is read.
+export function createContent(env) {
+  const snapshots = new Map();
+  return async function load(section) {
+    if (!Object.hasOwn(collections, section)) throw Error("Unknown collection");
+    const collection = collections[section];
+    const current = snapshots.get(section);
+    if (current && revision(await list(env, collection, true)) === current.revision) return current.data;
+    const docs = await list(env, collection);
+    const key = revision(docs);
+    const data = prepare(section, docs);
+    snapshots.set(section, { revision: key, data });
+    return data;
+  };
 }

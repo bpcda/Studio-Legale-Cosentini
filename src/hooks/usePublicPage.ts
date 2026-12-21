@@ -1,15 +1,49 @@
-import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "react-router-dom";
+import { client, COLLECTIONS, DB_ID, isConfigured } from "@/lib/appwrite";
+
+const channelName = "studio-publications";
+
+export function notifyPublication(collection: string) {
+  if (typeof BroadcastChannel === "undefined") return;
+  const channel = new BroadcastChannel(channelName);
+  channel.postMessage(collection);
+  channel.close();
+}
 
 export function usePublicPage<T>() {
   const { pathname } = useLocation();
   const path = pathname.replace(/\/$/, "") || "/";
+  const queries = useQueryClient();
+  const collection = path.startsWith("/sentenze-commentate") ? COLLECTIONS.commented_sentences
+    : path === "/lo-studio" ? COLLECTIONS.team_members : COLLECTIONS.articles;
+
+  useEffect(() => {
+    // Events contain no trusted HTML. Always re-read the server's public view.
+    const refresh = () => { void queries.invalidateQueries({ queryKey: ["page", path] }); };
+    const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(channelName) : null;
+    if (channel) channel.onmessage = event => { if (event.data === collection) refresh(); };
+    const unsubscribe = isConfigured
+      ? client.subscribe(`databases.${DB_ID}.collections.${collection}.documents`, refresh)
+      : undefined;
+    const restore = (event: PageTransitionEvent) => { if (event.persisted) refresh(); };
+    window.addEventListener("pageshow", restore);
+    return () => {
+      channel?.close();
+      unsubscribe?.();
+      window.removeEventListener("pageshow", restore);
+    };
+  }, [collection, path, queries]);
+
   return useQuery<T>({
     queryKey: ["page", path],
-    staleTime: Infinity,
-    retry: false,
-    queryFn: async () => {
-      const response = await fetch("/data" + (path === "/" ? "/home" : path) + ".json");
+    refetchOnMount: false,
+    refetchInterval: 60_000,
+    retry: 1,
+    queryFn: async ({ signal }) => {
+      const response = await fetch("/data" + (path === "/" ? "/home" : path) + ".json", { signal, cache: "no-store" });
+      if (response.status === 404) return null;
       if (!response.ok) throw new Error("Page unavailable");
       return response.json();
     },

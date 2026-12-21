@@ -1,0 +1,118 @@
+import { createServer } from "node:http";
+import { readFileSync, readdirSync } from "node:fs";
+import { extname } from "node:path";
+import { pathToFileURL } from "node:url";
+import { gzip } from "node:zlib";
+import { promisify } from "node:util";
+import { publicConfig } from "../dist-ssr/entry-server.js";
+import { createContent } from "./content.js";
+import { html, staticPaths } from "./html.js";
+
+const compress = promisify(gzip);
+const origin = "https://www.cosentini.it";
+const redirects = new Map(Object.entries(JSON.parse(readFileSync("seo/wordpress.json","utf8"))));
+const sections = ["articoli", "sentenze-commentate"];
+const privatePaths = ["/login", "/dashboard"];
+const mime = {
+  ".js":"text/javascript", ".css":"text/css", ".png":"image/png", ".svg":"image/svg+xml",
+  ".ico":"image/x-icon", ".txt":"text/plain", ".woff2":"font/woff2", ".webp":"image/webp",
+};
+const file = path => readFileSync("dist" + path);
+const assets = new Map();
+for (const path of ["/robots.txt", "/llms.txt", "/favicon.ico", "/placeholder.svg",
+  ...readdirSync("dist/assets").map(name => "/assets/" + name)]) {
+  assets.set(path, file(path));
+}
+const files = new Map(staticPaths.map(path => [path, file(path + ".html")]));
+const shell = file("/private.html");
+const missing = file("/404.html");
+
+async function sitemap(load) {
+  const urls = new Map([...staticPaths, "/lo-studio"].map(path => [path, null]));
+  for (const { pages, dates } of await Promise.all(sections.map(load))) {
+    for (const path of pages.keys()) urls.set(path, dates.get(path));
+  }
+  const lines = [...urls].map(([path, date]) =>
+    `  <url><loc>${origin}${path}</loc>${date ? "<lastmod>" + date + "</lastmod>" : ""}</url>`);
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${lines.join("\n")}
+</urlset>\n`;
+}
+
+export function site(config = publicConfig) {
+  const load = createContent(config);
+  return createServer(async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    async function send(body, type = "text/html", status = 200) {
+      res.statusCode = status;
+      res.setHeader("Content-Type", type + (/^text|^application\/(json|xml)/.test(type) ? "; charset=utf-8" : ""));
+      if (status >= 400) res.setHeader("X-Robots-Tag", "noindex");
+      if (body.length > 1024 && /^(text|application)/.test(type)) {
+        res.setHeader("Vary", "Accept-Encoding");
+        if (/\bgzip\b/.test(req.headers["accept-encoding"] || "")) {
+          body = await compress(body);
+          res.setHeader("Content-Encoding","gzip");
+        }
+      }
+      res.setHeader("Content-Length", Buffer.byteLength(body));
+      res.end(req.method === "HEAD" ? undefined : body);
+    }
+    try {
+      if (!["GET", "HEAD"].includes(req.method)) return await send("Method not allowed", "text/plain", 405);
+      const url = new URL(req.url, origin);
+      const raw = url.pathname;
+      const host = req.headers.host?.split(":")[0].toLowerCase();
+      const upgrade = host === "cosentini.it" ||
+        (host === "www.cosentini.it" && req.headers["x-forwarded-proto"] !== "https");
+      function redirect(path) {
+        res.writeHead(301, { Location: origin + path + url.search });
+        res.end();
+      }
+      if (assets.has(raw)) {
+        if (upgrade) return redirect(raw);
+        if (raw.startsWith("/assets/")) res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+        return await send(assets.get(raw), mime[extname(raw)] || "application/octet-stream");
+      }
+      if (raw === "/sitemap.xml") {
+        if (upgrade) return redirect(raw);
+        return await send(await sitemap(load), "application/xml");
+      }
+
+      const json = raw.startsWith("/data/") && raw.endsWith(".json");
+      let path = json ? raw.slice(5, -5) : raw.replace(/\/$|\.html$/, "");
+      if (json && path === "/home") path = "/";
+      if (!json && (!path || path === "/index")) path = "/";
+      if (!json && redirects.has(path)) return redirect(redirects.get(path));
+      if (!json && (files.has(path) || privatePaths.includes(path))) {
+        if (upgrade || raw !== path) return redirect(path);
+        if (files.has(path)) return await send(files.get(path));
+        res.setHeader("X-Robots-Tag", "noindex");
+        return await send(shell);
+      }
+
+      if (json) res.setHeader("X-Robots-Tag", "noindex");
+      if (path === "/" || path === "/lo-studio" || /^\/(articoli|sentenze-commentate)(\/[\w.-]+)?$/.test(path)) {
+        const { pages, redirects: legacy } = await load(path === "/" ? "articoli" : path.split("/")[1]);
+        if (!json && legacy.has(path)) return redirect(legacy.get(path));
+        if (pages.has(path)) {
+          if (upgrade || (!json && raw !== path)) return redirect(json ? raw : path);
+          const data = pages.get(path);
+          return json ? await send(JSON.stringify(data), "application/json") : await send(html(path, data));
+        }
+      }
+      if (upgrade) return redirect(raw);
+      return json ? await send("null", "application/json", 404) : await send(missing, "text/html", 404);
+    } catch (error) {
+      console.error("Page unavailable:", error.message);
+      res.setHeader("Retry-After", "15");
+      await send("Servizio temporaneamente non disponibile. Riprova tra poco.", "text/plain", 503);
+    }
+  });
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const port = Number(process.env.PORT || 80);
+  site().listen(port, process.env.HOST || "0.0.0.0", () => console.log("Studio Cosentini listening on", port));
+}

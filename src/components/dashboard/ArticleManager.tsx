@@ -1,6 +1,8 @@
+import { notifyPublication } from "@/hooks/usePublicPage";
+import { publicationId } from "@/lib/publication";
 import { useCallback, useEffect, useState } from "react";
 import {
-  databases, isConfigured, Query, ID, Permission, Role,
+  databases, isConfigured, Query, Permission, Role,
   DB_ID, COLLECTIONS, normalizeDocs, cleanPayload,
 } from "@/lib/appwrite";
 import { Button } from "@/components/ui/button";
@@ -116,7 +118,7 @@ const ArticleManager = () => {
     setExcerpt(a.excerpt || "");
     setContent(a.content || "");
     setExternalUrl(a.external_url || "");
-    setArticleDate(a.date || "");
+    setArticleDate(a.date?.slice(0, 10) || "");
     setTags(a.tags || []);
     setIsExternal(!!a.external_url);
     if (a.author_team_member_id) setAuthorType(a.author_team_member_id);
@@ -129,7 +131,7 @@ const ArticleManager = () => {
       toast({ title: "Compila almeno il titolo", variant: "destructive" });
       return;
     }
-    if (isExternal && !externalUrl.trim()) {
+    if (isExternal && !/^https?:\/\//i.test(externalUrl.trim())) {
       toast({ title: "Inserisci l'URL dell'articolo esterno", variant: "destructive" });
       return;
     }
@@ -138,6 +140,11 @@ const ArticleManager = () => {
       return;
     }
 
+    const text = new DOMParser().parseFromString(content, "text/html").body.textContent?.trim();
+    if (!isExternal && (!text || /lorem\s+ipsum/i.test([title, text, excerpt].join(" ")))) {
+      toast({ title: "Verifica il testo vuoto o provvisorio", variant: "destructive" });
+      return;
+    }
     setSaving(true);
 
     const isTeamMember = authorType !== "external";
@@ -161,13 +168,14 @@ const ArticleManager = () => {
         await databases.updateDocument(DB_ID, COLLECTIONS.articles, editingId, payload);
         toast({ title: "Articolo aggiornato" });
       } else {
-        await databases.createDocument(DB_ID, COLLECTIONS.articles, ID.unique(), payload, publicReadAdminWrite);
+        await databases.createDocument(DB_ID, COLLECTIONS.articles, publicationId(title), payload, publicReadAdminWrite);
         toast({ title: "Articolo pubblicato" });
       }
+      notifyPublication(COLLECTIONS.articles);
       resetForm();
       fetchArticles();
-    } catch (err: any) {
-      toast({ title: "Errore", description: err?.message ?? "Errore salvataggio", variant: "destructive" });
+    } catch (err: unknown) {
+      toast({ title: "Errore", description: err instanceof Error ? err.message : "Errore salvataggio", variant: "destructive" });
     }
     setSaving(false);
   };
@@ -176,10 +184,11 @@ const ArticleManager = () => {
     if (!isConfigured) return;
     try {
       await databases.deleteDocument(DB_ID, COLLECTIONS.articles, id);
+      notifyPublication(COLLECTIONS.articles);
       setArticles((prev) => prev.filter((a) => a.id !== id));
       toast({ title: "Articolo eliminato" });
-    } catch (err: any) {
-      toast({ title: "Errore", description: err?.message, variant: "destructive" });
+    } catch (err: unknown) {
+      toast({ title: "Errore", description: err instanceof Error ? err.message : undefined, variant: "destructive" });
     }
   };
 

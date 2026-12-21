@@ -1,28 +1,21 @@
-# ===== BUILD STAGE =====
-FROM node:20-alpine AS build
-
+FROM node:24-alpine AS build
 WORKDIR /app
-
 COPY package*.json ./
-RUN npm ci
-
+RUN npm ci --include=dev
 COPY . .
-
 ARG VITE_APPWRITE_ENDPOINT
 ARG VITE_APPWRITE_PROJECT_ID
-RUN npm run build
+RUN npm run build && npm prune --omit=dev --offline \
+    && mkdir -p /runtime/scripts /runtime/src/lib /runtime/seo \
+    && mv package.json node_modules dist dist-ssr /runtime/ \
+    && cp scripts/server.js scripts/html.js scripts/content.js /runtime/scripts/ \
+    && cp src/lib/publication.js /runtime/src/lib/ \
+    && cp seo/*.json seo/*.txt /runtime/seo/
 
-
-# ===== PRODUCTION STAGE =====
-FROM nginx:alpine
-
-# Copia build (Vite → dist)
-COPY --from=build /app/dist /usr/share/nginx/studio
-RUN chmod -R a+rX /usr/share/nginx/studio
-
-COPY --from=build /app/dist-ssr/redirects.map /etc/nginx/redirects.map
-COPY util/nginx.conf /etc/nginx/conf.d/default.conf
-
+FROM node:24-alpine
+WORKDIR /app
+ENV NODE_ENV=production PORT=80
+COPY --from=build --chown=node:node /runtime/ ./
+USER node
 EXPOSE 80
-
-CMD ["nginx", "-g", "daemon off;"]
+CMD ["node", "scripts/server.js"]

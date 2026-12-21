@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
 
 const origin = "https://www.cosentini.it";
-const base = "http://127.0.0.1:8808";
+const base = process.env.TEST_URL || "http://127.0.0.1:8808";
 async function get(path, status = 200, host = "www.cosentini.it", proto = "https") {
   const { request } = await import("node:http");
   return new Promise((resolve, reject) => {
@@ -25,10 +25,9 @@ const paths = [...xml.window.document.querySelectorAll("loc")].map(loc => {
 });
 const slugs = JSON.parse(readFileSync("seo/slugs.json", "utf8"));
 const expected = ["/","/lo-studio","/articoli","/sentenze-commentate","/privacy-policy","/cookie-policy","/consulenza"];
-for (const [section, registry] of Object.entries(slugs)) {
-  for (const slug of Object.values(registry)) expected.push("/" + section + "/" + slug);
-}
-assert.deepEqual(paths.sort(), expected.sort());
+assert.equal(paths.length, new Set(paths).size);
+for (const path of expected) assert.ok(paths.includes(path));
+for (const path of paths) assert.ok(expected.includes(path) || /^\/(articoli|sentenze-commentate)\/[a-z0-9-]+$/.test(path));
 const titles = new Set(), descriptions = new Set(), links = new Set();
 for (const path of paths) {
   const { body } = await get(path);
@@ -70,11 +69,22 @@ for (const path of paths) {
   }
   console.log(200, path, title, "\n", desc, "\n", text.slice(0, 170));
 }
-assert.deepEqual([...links].sort(), paths);
+assert.deepEqual([...links].sort(), paths.sort());
 const robots = (await get("/robots.txt")).body;
 assert.ok(robots.includes("Sitemap: " + origin + "/sitemap.xml") && !/disallow:\s*\//i.test(robots));
-for (const line of readFileSync("dist-ssr/redirects.map","utf8").trim().split("\n")) {
-  const [from, to] = line.slice(0,-1).split(" ");
+const rules = new Map(Object.entries(JSON.parse(readFileSync("seo/wordpress.json","utf8"))));
+for (const [section, registry] of Object.entries(slugs)) {
+  for (const [id, slug] of Object.entries(registry)) {
+    const target = "/" + section + "/" + slug;
+    if (paths.includes(target)) rules.set("/" + section + "/" + id, target);
+  }
+}
+for (const [from,to] of [...rules]) rules.set(from + "/", to);
+for (const path of paths) {
+  if (path !== "/") rules.set(path + "/", path);
+  rules.set((path === "/" ? "/index" : path) + ".html", path);
+}
+for (const [from,to] of rules) {
   assert.ok(paths.includes(to));
   for (const host of ["www.cosentini.it","cosentini.it"]) {
     assert.equal((await get(from + "?ref=x",301,host,"http")).location,origin + to + "?ref=x");

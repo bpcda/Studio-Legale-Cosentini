@@ -1,59 +1,51 @@
-# SEO tecnico e rilascio
+# Pubblicazione immediata e SEO
 
-Il codice di base è `354046a`. La build Vite produce il client e un bundle React usato solo per la generazione. React Router e Helmet renderizzano i componenti originali. Ogni pagina incorpora solo i dati della propria query. La navigazione SPA successiva legge le stesse istantanee da /data. La dashboard e il form continuano a usare l’SDK Appwrite. Nessuna chiave amministrativa è necessaria.
+La dashboard salva direttamente in Appwrite. Dopo il salvataggio, la prima nuova richiesta a home, archivio, dettaglio, dati JSON o sitemap legge la versione pubblica dei documenti. Non occorrono commit, webhook, build o deploy per pubblicare, correggere o eliminare un articolo o una sentenza.
 
-## Build riproducibile
+## Come funziona
 
-Usare Node 20 aggiornato o successivo e npm. Impostare nell’ambiente o in .env.local i due parametri pubblici già utilizzati dalla SPA. Verificare che siano quelli del progetto voluto, soprattutto in staging.
+- Il server Node serve i file statici e genera HTML con React Router e Helmet per le pagine collegate ad Appwrite. Consulenza e informative sono prerenderizzate durante la build. La dashboard e il login mantengono la SPA privata con noindex.
+- scripts/content.js legge esclusivamente articles, commented_sentences e team_members nel database main, senza chiavi server o sessione utente. Per ogni richiesta verifica ID e revisioni della collezione interessata. Se la versione cambia, ricarica i documenti pubblici e rigenera i dati. Un documento cancellato esce sia dalla sitemap che dagli elenchi e il dettaglio risponde 404. Un errore Appwrite restituisce 503 con Retry-After sulle pagine interessate. I file statici restano disponibili.
+- L’HTML e i dati hanno Cache-Control no-store. Le schede aperte ricevono notifiche Appwrite Realtime e, nello stesso browser, BroadcastChannel. In caso di WebSocket indisponibile la scheda visibile controlla ogni 60 secondi e al ritorno in primo piano. Un nuovo accesso non attende questo intervallo.
+- Le date di pubblicazione determinano l’ordine degli articoli, con creazione decrescente a parità di data. La home mostra i primi sei. Una pubblicazione retrodatata resta accessibile nell’archivio. I contributi esterni hanno solo il link alla fonte.
+- La dashboard usa un ID Appwrite descrittivo di massimo 36 caratteri, derivato dal titolo iniziale e con suffisso casuale. È lo slug permanente anche dopo una modifica del titolo. seo/slugs.json serve esclusivamente a preservare gli URL storici. Importazioni esterne con ID opaco ricevono uno slug automatico basato sul titolo e un suffisso derivato dall’ID. Per tali importazioni, se si vuole modificare il titolo mantenendo lo slug, registrarlo prima in slugs.json. Usare la dashboard per il flusso ordinario.
+- Il file 69f130e50033be9a8dca.txt contiene il primo paragrafo del PDF pubblico 69f130e5000adb16a709, pagina 1, firmato da Sergio. Viene usato solo per lo stesso documento e allegato se manca il commento. Verificare l’estratto se cambia il PDF. I testi vuoti o provvisori non vanno pubblicati.
+- Per le sentenze si usa la data di inserimento del commento, distinta dalla data della pronuncia. Le date delle informative derivano dal commit 07e6a17 e richiedono conferma. Le bozze in bozze.md restano fuori produzione e richiedono approvazione di Sergio.
+
+## Coolify
+
+Applicazione da repository Git, branch main, build pack Dockerfile, percorso /Dockerfile, porta interna 80, modalità sito statico disattivata. Il comando di avvio è già incluso nel Dockerfile. Non sovrascriverlo con Nginx o vite preview. Servire solo dist come sito statico non supporta le pubblicazioni immediate. Usare la versione Node 24 del Dockerfile.
+
+Parametri di build pubblici già usati dalla SPA
 
 ```sh
 export VITE_APPWRITE_ENDPOINT=https://api.cosentini.it/v1
 export VITE_APPWRITE_PROJECT_ID=69ee63d10023cad5bb3a
-npm ci
-npm test
-npm run lint
-npx tsc --noEmit -p tsconfig.app.json
-npx tsc --noEmit -p tsconfig.node.json
-npm run build
-docker build --build-arg VITE_APPWRITE_ENDPOINT --build-arg VITE_APPWRITE_PROJECT_ID -t cosentini-seo:local .
-docker run --rm -p 127.0.0.1:8808:80 cosentini-seo:local
 ```
 
-Da un secondo terminale, con la stessa versione dei dati, eseguire `npm run test:seo` e `npm run test:ui`. Il secondo richiede Chromium di Playwright o la variabile CHROMIUM con il percorso del binario. SHOTS è una directory facoltativa per le schermate. I test bloccano le richieste esterne del browser e non inviano il form. Per verificare i 301 usare Nginx, non il server Vite. In sviluppo usare `npm run dev` con i medesimi parametri. Vite espone gli stessi dati pubblici tramite middleware.
+I due valori sono incorporati sia nel client sia nel renderer. Non aggiungere APPWRITE_API_KEY. Il container avviato deve poter raggiungere api.cosentini.it in HTTPS. Il browser deve poter usare il canale Realtime su WSS. Il server non riceve richieste di scrittura dal CMS. Nessuna modifica allo schema Appwrite o volume persistente richiesto.
 
-## Pubblicazione CMS
+Associare entrambi i domini al proxy TLS, conservare Host e sovrascrivere X-Forwarded-Proto con lo schema effettivo. Non esporre l’origine direttamente. Evitare cache di frontiera su HTML, sitemap e /data. Nessun fallback SPA o redirect verso il dominio senza www. Se il proxy intercetta HTTP con un 302, configurare il redirect permanente nel proxy o far arrivare la richiesta al container per il 301 diretto.
 
-- Il database main espone in lettura anonima articles, commented_sentences e team_members. Controllare i permessi di lettura prima di ogni rilascio. Il generatore esclude gli articoli esterni dai dettagli e dalla sitemap. Non legge richieste di consulenza.
-- Un nuovo documento interno richiede `npm run seo:slugs`, revisione e commit del diff di slugs.json prima della build. Gli otto slug iniziali sono sintesi dei titoli. Le modifiche successive ai titoli mantengono lo slug. Per rimuovere un documento rivedere la voce nel registro e predisporre in wordpress.json i percorsi storico e descrittivo verso una destinazione equivalente, se esiste. Evitare destinazioni generiche.
-- Dopo ogni modifica pubblica, inclusi team, cancellazioni e rettifiche, avviare nuova build e sostituire insieme HTML, JSON, asset, sitemap e mappa. Configurare il trigger sul sistema CI effettivo, non presente nella repo, ad esempio webhook Appwrite sui tre eventi di creazione, modifica e cancellazione delle sole collezioni pubbliche. Avvisare il responsabile in caso di fallimento. Fino al rilascio resta visibile la versione precedente, anche in caso di rimozioni urgenti. Invalidare anche le cache di frontiera.
-- Date degli articoli da date. Per i commenti si usa la data di inserimento già mostrata dalla SPA, distinta dalla data della pronuncia. lastmod usa la più recente tra pubblicazione e modifica. Per le pagine statiche è omesso in assenza di una data editoriale affidabile. Per le informative verificare con lo Studio la data del testo, qui basata sul commit 07e6a17 anziché sulla data di visita.
-- Il file 69f130e50033be9a8dca.txt contiene il primo paragrafo del PDF pubblico 69f130e5000adb16a709, pagina 1, firmato da Sergio. Viene usato solo se coincidono documento e allegato e il commento è vuoto. Se il PDF cambia, ricontrollare l’estratto. Nessuna modifica al database.
-- wordpress.json usa percorsi senza slash finale. Il generatore crea entrambe le forme. Nella cronologia disponibile non emergono altri permalink WordPress. Integrare la mappa con export storico, log e Search Console. Le bozze in bozze.md richiedono approvazione di Sergio.
-
-## Hosting e verifiche dopo autorizzazione
-
-Al terminatore TLS davanti al container associare entrambi gli host e certificati validi. Inoltrare Host originale e sovrascrivere X-Forwarded-Proto con lo schema effettivo, mai con un valore passato dal client. Impedire accesso pubblico diretto all’origine. Inoltrare le richieste HTTP e HTTPS al container sulla porta 80, senza fallback SPA o redirect intermedi. Con un reverse proxy Nginx, usare nel location di proxy le direttive seguenti.
-
-```nginx
-proxy_set_header Host $host;
-proxy_set_header X-Forwarded-Proto $scheme;
-proxy_intercept_errors off;
-```
-
-Il container combina host, protocollo, vecchi ID e slash in un solo 301. Senza l’header corretto HTTPS su www può entrare in loop. Se la piattaforma non usa il Dockerfile, installare dist in /usr/share/nginx/studio, dist-ssr/redirects.map in /etc/nginx/redirects.map e util/nginx.conf in /etc/nginx/conf.d/default.conf. Eseguire nginx -t prima di ricaricare. Su altro hosting replicare le regole all’edge. Non distribuire il bundle server. Verificare DNS prima di ipotizzare modifiche.
-
-Controlli da ripetere sul dominio dopo il rilascio autorizzato
+## Test
 
 ```sh
-curl -I http://cosentini.it/pubblicazioni/
-curl -I https://cosentini.it/lo-studio
-curl -I https://www.cosentini.it/articoli/6ac94bf40032cf035bc3
-curl -I https://www.cosentini.it/inesistente-test-seo
-curl -fsS https://www.cosentini.it/sitemap.xml
+npm ci
+npm test
+npm run build
+npm run test:publication
+PORT=8808 npm start
 ```
 
-Ispezionare home, Studio, archivi e dettagli in Search Console, confrontare canonical scelto e dichiarato, inviare la sitemap www e monitorare 404 e indicizzazione. Validare i dati strutturati e i Core Web Vitals sul sito rilasciato. Verificare GTM e consenso con il titolare. Per Google Business Profile controllare titolarità, recapiti e orari di Napoli. Prima di aprire una scheda Roma verificarne i requisiti. Confermare con Sergio dati professionali, sedi, PEC, partita IVA, credenziali e testi prima di aggiungerli.
+In un secondo terminale, eseguire `npm run test:seo` e `npm run test:ui`. Per i test Chromium usare Playwright o impostare CHROMIUM con il percorso dell’eseguibile. test:publication avvia server e CMS simulato locali, intercetta le scritture della dashboard e verifica l’aggiornamento nello stesso processo, inclusi una scheda già aperta e l’HTML senza JavaScript. Le altre suite leggono i dati pubblici tramite il server.
 
-## Rollback
+```sh
+docker build --build-arg VITE_APPWRITE_ENDPOINT --build-arg VITE_APPWRITE_PROJECT_ID -t cosentini-live:local .
+docker run --rm -p 127.0.0.1:8808:80 cosentini-live:local
+```
 
-Conservare immagine e configurazione del proxy precedenti. Prima di esporre i 301 provare lo staging con le stesse intestazioni. Se occorre ripristinare, ridistribuire l’immagine precedente e ripristinare il proxy. Se gli slug sono già circolati, predisporre prima del rollback una riscrittura interna verso i vecchi dettagli SPA per gli slug già memorizzati dai client. Evitare 301 inversi, che possono creare loop. Per annullare il codice usare git revert dei commit del branch dal più recente. Nessuna migrazione del database.
+## Verifica e rollback
+
+Dopo aggiornamenti al codice controllare /sitemap.xml, /articoli, uno slug, un vecchio ID, /pubblicazioni/ e una route inesistente. Conservare l’immagine precedente. Il ritorno a e5d6e6e ripristina le istantanee statiche e può nascondere le pubblicazioni successive alla build. Non cancellare i documenti Appwrite. Se erano già stati pubblicati nuovi URL, preferire una correzione del server mantenendo il rendering dinamico.
+
+Per Search Console inviare la sitemap www e ispezionare gli URL canonici. La visibilità sul sito è distinta dai tempi di indicizzazione di Google.

@@ -1,5 +1,7 @@
 # Verifiche del 21 dicembre 2026
 
+> Report storico del commit e5d6e6e. Per il server dinamico e le prove di pubblicazione consultare README.md in questa cartella.
+
 ## Prima
 
 Con curl sul dominio pubblico l’articolo `/articoli/6ac94bf40032cf035bc3` ha restituito questi elementi iniziali.

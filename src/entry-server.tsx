@@ -15,3 +15,9 @@ export function render(path: string, data: unknown) {
   const { title, meta, link, script } = context.helmet;
   return { markup, head: [title, meta, link, script].join("\n") };
 }
+
+// Same public project used by the browser bundle. No API key or user session.
+export const publicConfig = {
+  VITE_APPWRITE_ENDPOINT: import.meta.env.VITE_APPWRITE_ENDPOINT,
+  VITE_APPWRITE_PROJECT_ID: import.meta.env.VITE_APPWRITE_PROJECT_ID,
+};

@@ -1,3 +1,5 @@
+import { notifyPublication } from "@/hooks/usePublicPage";
+import { publicationId } from "@/lib/publication";
 import { useCallback, useEffect, useState } from "react";
 import {
   databases, storage, isConfigured, Query, ID, Permission, Role,
@@ -135,6 +137,11 @@ const SentenceManager = () => {
       return;
     }
 
+    const text = new DOMParser().parseFromString(comment, "text/html").body.textContent?.trim();
+    if ((!text || /lorem\s+ipsum/i.test([title, text].join(" ")))) {
+      toast({ title: "Verifica il testo vuoto o provvisorio", variant: "destructive" });
+      return;
+    }
     setSaving(true);
     let pdf_url = existingPdfUrl;
     let pdf_file_id: string | null = existingPdfFileId;
@@ -175,13 +182,14 @@ const SentenceManager = () => {
         await databases.updateDocument(DB_ID, COLLECTIONS.commented_sentences, editingId, payload);
         toast({ title: "Sentenza aggiornata" });
       } else {
-        await databases.createDocument(DB_ID, COLLECTIONS.commented_sentences, ID.unique(), payload, publicReadAdminWrite);
+        await databases.createDocument(DB_ID, COLLECTIONS.commented_sentences, publicationId(title), payload, publicReadAdminWrite);
         toast({ title: "Sentenza pubblicata" });
       }
+      notifyPublication(COLLECTIONS.commented_sentences);
       resetForm();
       fetchSentences();
-    } catch (err: any) {
-      toast({ title: "Errore", description: err?.message ?? "Errore salvataggio", variant: "destructive" });
+    } catch (err: unknown) {
+      toast({ title: "Errore", description: err instanceof Error ? err.message : "Errore salvataggio", variant: "destructive" });
     }
     setSaving(false);
   };
@@ -191,13 +199,14 @@ const SentenceManager = () => {
     const target = sentences.find((s) => s.id === id);
     try {
       await databases.deleteDocument(DB_ID, COLLECTIONS.commented_sentences, id);
+      notifyPublication(COLLECTIONS.commented_sentences);
       if (target?.pdf_file_id) {
         storage.deleteFile(BUCKETS.sentences_pdfs, target.pdf_file_id).catch(() => {});
       }
       setSentences((prev) => prev.filter((s) => s.id !== id));
       toast({ title: "Sentenza eliminata" });
-    } catch (err: any) {
-      toast({ title: "Errore", description: err?.message, variant: "destructive" });
+    } catch (err: unknown) {
+      toast({ title: "Errore", description: err instanceof Error ? err.message : undefined, variant: "destructive" });
     }
   };
 

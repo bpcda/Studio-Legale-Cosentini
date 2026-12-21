@@ -23,6 +23,7 @@ const Dashboard = lazy(() => import("./pages/Dashboard"));
 const App = ({ path, data }: { path: string; data?: unknown }) => {
   const [queryClient] = useState(() => {
     const client = new QueryClient();
+    if (!import.meta.env.SSR) client.setQueryDefaults(["page"], { gcTime: 0 });
     if (data != null) client.setQueryData(["page", path], data);
     return client;
   });

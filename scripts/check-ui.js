@@ -1,10 +1,13 @@
 import { chromium } from "@playwright/test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
-const baseURL = "http://127.0.0.1:8808";
-const paths = [...readFileSync("dist/sitemap.xml","utf8").matchAll(/<loc>(.*?)<\/loc>/g)].map(m => new URL(m[1]).pathname);
+const baseURL = process.env.TEST_URL || "http://127.0.0.1:8808";
+const sitemap = await fetch(baseURL + "/sitemap.xml");
+assert.equal(sitemap.status, 200);
+const xml = await sitemap.text();
+const paths = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => new URL(m[1]).pathname);
+assert.ok(paths.length >= 7);
 const errors = [];
 try {
   for (const width of [390, 1440]) {
@@ -17,10 +20,13 @@ try {
     });
     const isolate = route => route.request().url().startsWith(baseURL + "/") ? route.continue() : route.abort();
     await page.route("**/*", isolate);
+    await page.routeWebSocket("**/*", () => {});
     await page.addInitScript(() => { if (window === window.top) localStorage.setItem("cookie_consent", "rejected"); });
     for (const [i,path] of paths.entries()) {
-      await page.goto(path);
-      await page.waitForFunction(() => document.querySelector("h1").getBoundingClientRect().height > 0);
+      const response = await page.goto(path);
+      assert.equal(response.status(), 200, path);
+      console.log(width, path);
+      await page.waitForFunction(() => document.querySelector("h1")?.getBoundingClientRect().height > 0);
       await page.waitForTimeout(150);
       if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) errors.push([width,path,"overflow"]);
       assert.equal(await page.locator("link[rel=canonical]").getAttribute("href"), "https://www.cosentini.it" + path);
