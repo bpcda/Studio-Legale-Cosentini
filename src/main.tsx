@@ -3,6 +3,7 @@ import { BrowserRouter } from "react-router-dom";
 import { HelmetProvider } from "react-helmet-async";
 import App from "./App";
 import "./index.css";
+import "./studio.css";
 
 const root = document.getElementById("root")!;
 const state = document.getElementById("page-data");

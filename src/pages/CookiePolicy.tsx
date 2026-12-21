@@ -1,28 +1,12 @@
 import { Link } from "react-router-dom";
-import { ArrowLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import logoCosentini from "@/assets/logo-cosentini.png";
 import SEO from "@/components/SEO";
 
 const CookiePolicy = () => {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="page-body">
       <SEO title="Cookie Policy" description="Informativa sull'uso dei cookie dello Studio Legale Cosentini." path="/cookie-policy" />
-      <nav className="sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border/50">
-        <div className="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-3">
-            <img src={logoCosentini} alt="Studio Legale Cosentini" className="h-10 w-auto" />
-          </Link>
-          <Link to="/">
-            <Button variant="ghost" size="sm" className="gap-1.5 active:scale-[0.97] transition-transform">
-              <ArrowLeft className="h-4 w-4" />
-              <span className="hidden sm:inline">Torna al sito</span>
-            </Button>
-          </Link>
-        </div>
-      </nav>
 
-      <main className="max-w-4xl mx-auto px-6 py-12">
+      <div className="max-w-4xl mx-auto px-6 py-12">
         <h1 className="text-3xl font-semibold text-foreground tracking-tight mb-2">
           Cookie Policy
         </h1>
@@ -132,7 +116,7 @@ const CookiePolicy = () => {
             Ultimo aggiornamento: 21 marzo 2026
           </p>
         </div>
-      </main>
+      </div>
     </div>
   );
 };

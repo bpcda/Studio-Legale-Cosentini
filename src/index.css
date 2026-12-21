@@ -92,7 +92,7 @@
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: 'DM Sans', system-ui, sans-serif;
     font-feature-settings: "ss01", "cv11", "kern";
     letter-spacing: -0.005em;
   }
@@ -107,7 +107,7 @@
 @layer utilities {
   .eyebrow {
     @apply text-[11px] uppercase text-muted-foreground;
-    font-family: 'Inter', sans-serif;
+    font-family: 'DM Sans', sans-serif;
     letter-spacing: 0.22em;
     font-weight: 500;
   }

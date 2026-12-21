@@ -1,8 +1,8 @@
 import { officeLocation, officeVisits } from "@/lib/office";
 import { useState } from "react";
+import { ExecutionMethod } from "appwrite";
 import SEO from "@/components/SEO";
-import { Link } from "react-router-dom";
-import { ArrowLeft, Send, Video, MapPin, Phone, Mail } from "lucide-react";
+import { Send, Video, MapPin, Phone, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -10,8 +10,6 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import ScrollReveal from "@/components/ScrollReveal";
-import logoCosentini from "@/assets/logo-cosentini.png";
 import {
   account,
   databases,
@@ -112,7 +110,7 @@ const Consulenza = () => {
             JSON.stringify(payload),
             true, // async
             "/",
-            "POST" as any
+            ExecutionMethod.POST
           )
           .catch((err) => console.error("Email function error:", err));
       }
@@ -141,223 +139,200 @@ const Consulenza = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="page-body consultation">
       <SEO
         title="Richiedi una Consulenza"
         description="Richiedi una consulenza legale allo Studio Legale Cosentini. In sede a Napoli solo su appuntamento o in videoconferenza."
         path="/consulenza"
       />
-      {/* Header */}
-      <nav className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border">
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-3">
-            <img src={logoCosentini} alt="Studio Legale Cosentini" className="h-10" width={80} height={80} />
-            <span className="font-serif text-lg font-semibold text-foreground hidden sm:inline">
-              Studio Legale Cosentini
-            </span>
-          </Link>
-          <Link to="/">
-            <Button variant="ghost" size="sm" className="gap-2 active:scale-[0.97] transition-transform">
-              <ArrowLeft size={16} />
-              <span className="hidden sm:inline">Torna al sito</span>
-            </Button>
-          </Link>
-        </div>
-      </nav>
 
-      <main className="max-w-5xl mx-auto px-6 py-12 md:py-20">
+      <div className="max-w-5xl mx-auto px-6 py-12 md:py-20">
         <div className="grid md:grid-cols-5 gap-12 md:gap-16">
           {/* Left — Info */}
           <div className="md:col-span-2">
-            <ScrollReveal>
-              <h1
-                className="font-serif text-3xl md:text-4xl font-semibold text-foreground leading-[1.1] mb-4"
-                style={{ textWrap: "balance" } as any}
-              >
-                Richiedi una Consulenza
-              </h1>
-              <p className="text-muted-foreground leading-relaxed mb-8">
-                Compili il modulo con le sue informazioni e la natura della sua richiesta.
-                Lo Studio la contatterà per concordare data, orario e modalità della consulenza.
-              </p>
-            </ScrollReveal>
+            <h1
+              className="font-serif text-3xl md:text-4xl font-semibold text-foreground leading-[1.1] mb-4"
+              style={{ textWrap: "balance" }}
+            >
+              Richiedi una consulenza
+            </h1>
+            <p className="text-muted-foreground leading-relaxed mb-8">
+              Compili il modulo con le sue informazioni e la natura della sua richiesta.
+              Lo Studio la contatterà per concordare data, orario e modalità della consulenza.
+            </p>
 
-            <ScrollReveal delay={120}>
-              <div className="space-y-6">
-                <h2 className="text-sm font-medium uppercase tracking-wider text-muted-foreground">
-                  Modalità disponibili
-                </h2>
+            <div className="space-y-6">
+              <h2 className="text-sm font-medium uppercase tracking-wider text-muted-foreground">
+                Modalità disponibili
+              </h2>
 
-                <div className="space-y-4">
-                  <div className="flex items-start gap-4 p-4 rounded-lg bg-card border border-border">
-                    <div className="p-2 rounded-md bg-accent/10 text-accent mt-0.5">
-                      <Video size={20} />
-                    </div>
-                    <div>
-                      <p className="font-medium text-foreground text-sm">Videochiamata</p>
-                      <p className="text-muted-foreground text-sm leading-relaxed mt-1">
-                        Consulenza da remoto via piattaforma da concordare con lo Studio.
-                      </p>
-                    </div>
+              <div className="space-y-4">
+                <div className="flex items-start gap-4 p-4 rounded-lg bg-card border border-border">
+                  <div className="p-2 rounded-md bg-accent/10 text-accent mt-0.5">
+                    <Video size={20} />
                   </div>
-
-                  <div className="flex items-start gap-4 p-4 rounded-lg bg-card border border-border">
-                    <div className="p-2 rounded-md bg-accent/10 text-accent mt-0.5">
-                      <MapPin size={20} />
-                    </div>
-                    <div>
-                      <p className="font-medium text-foreground text-sm">Di persona</p>
-                      <p className="text-muted-foreground text-sm leading-relaxed mt-1">
-                        {officeLocation}. {officeVisits}
-                      </p>
-                    </div>
+                  <div>
+                    <p className="font-medium text-foreground text-sm">Videochiamata</p>
+                    <p className="text-muted-foreground text-sm leading-relaxed mt-1">
+                      Consulenza da remoto via piattaforma da concordare con lo Studio.
+                    </p>
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-border space-y-3">
-                  <a href="tel:+390817511775" className="flex items-center gap-3 text-sm text-muted-foreground hover:text-foreground transition-colors">
-                    <Phone size={14} />
-                    Napoli: 081 751 1775
-                  </a>
-                  <a href="mailto:avvocato@cosentini.it" className="flex items-center gap-3 text-sm text-muted-foreground hover:text-foreground transition-colors">
-                    <Mail size={14} />
-                    avvocato@cosentini.it
-                  </a>
+                <div className="flex items-start gap-4 p-4 rounded-lg bg-card border border-border">
+                  <div className="p-2 rounded-md bg-accent/10 text-accent mt-0.5">
+                    <MapPin size={20} />
+                  </div>
+                  <div>
+                    <p className="font-medium text-foreground text-sm">Di persona</p>
+                    <p className="text-muted-foreground text-sm leading-relaxed mt-1">
+                      {officeLocation}. {officeVisits}
+                    </p>
+                  </div>
                 </div>
               </div>
-            </ScrollReveal>
+
+              <div className="pt-4 border-t border-border space-y-3">
+                <a href="tel:+390817511775" className="flex items-center gap-3 text-sm text-muted-foreground hover:text-foreground transition-colors">
+                  <Phone size={14} />
+                  Napoli: 081 751 1775
+                </a>
+                <a href="mailto:avvocato@cosentini.it" className="flex items-center gap-3 text-sm text-muted-foreground hover:text-foreground transition-colors">
+                  <Mail size={14} />
+                  avvocato@cosentini.it
+                </a>
+              </div>
+            </div>
           </div>
 
           {/* Right — Form */}
           <div className="md:col-span-3">
-            <ScrollReveal delay={80}>
-              <form onSubmit={handleSubmit} className="space-y-6">
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="space-y-2">
+                <Label htmlFor="fullName">Nome completo *</Label>
+                <Input
+                  id="fullName" name="fullName" autoComplete="name"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Mario Rossi"
+                  required
+                  maxLength={100}
+                />
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="fullName">Nome completo *</Label>
+                  <Label htmlFor="email">Email *</Label>
                   <Input
-                    id="fullName"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Mario Rossi"
+                    id="email" name="email" autoComplete="email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="mario.rossi@email.it"
                     required
-                    maxLength={100}
+                    maxLength={255}
                   />
                 </div>
-
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="email">Email *</Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="mario.rossi@email.it"
-                      required
-                      maxLength={255}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="phone">Telefono *</Label>
-                    <Input
-                      id="phone"
-                      type="tel"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+39 333 1234567"
-                      required
-                      maxLength={20}
-                    />
-                  </div>
-                </div>
-
                 <div className="space-y-2">
-                  <Label>Tipo di servizio *</Label>
-                  <Select value={serviceType} onValueChange={setServiceType} required>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Seleziona il tipo di consulenza" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {serviceTypes.map((s) => (
-                        <SelectItem key={s.value} value={s.value}>
-                          {s.label}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="message">Messaggio *</Label>
-                  <Textarea
-                    id="message"
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    rows={8}
+                  <Label htmlFor="phone">Telefono *</Label>
+                  <Input
+                    id="phone" name="phone" autoComplete="tel"
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="+39 333 1234567"
                     required
-                    maxLength={2000}
-                    className="resize-y"
+                    maxLength={20}
                   />
                 </div>
+              </div>
 
-                <div className="space-y-3">
-                  <Label>Modalità di consulenza preferita *</Label>
-                  <RadioGroup value={consultationMode} onValueChange={setConsultationMode} className="grid sm:grid-cols-2 gap-3">
-                    <label
-                      htmlFor="mode-webcall"
-                      className={`flex items-center gap-3 p-4 rounded-lg border cursor-pointer transition-all duration-200 ${
-                        consultationMode === "webcall"
-                          ? "border-accent bg-accent/5 shadow-sm"
-                          : "border-border bg-card hover:border-muted-foreground/30"
-                      }`}
-                    >
-                      <RadioGroupItem value="webcall" id="mode-webcall" />
-                      <div>
-                        <p className="font-medium text-sm text-foreground">Videochiamata</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">Da remoto, modalità da concordare</p>
-                      </div>
-                    </label>
-                    <label
-                      htmlFor="mode-persona"
-                      className={`flex items-center gap-3 p-4 rounded-lg border cursor-pointer transition-all duration-200 ${
-                        consultationMode === "persona"
-                          ? "border-accent bg-accent/5 shadow-sm"
-                          : "border-border bg-card hover:border-muted-foreground/30"
-                      }`}
-                    >
-                      <RadioGroupItem value="persona" id="mode-persona" />
-                      <div>
-                        <p className="font-medium text-sm text-foreground">Di persona</p>
-                        <p className="text-xs text-muted-foreground mt-0.5">Presso lo Studio, su disponibilità</p>
-                      </div>
-                    </label>
-                  </RadioGroup>
-                </div>
+              <div className="space-y-2">
+                <Label htmlFor="serviceType">Tipo di servizio *</Label>
+                <Select value={serviceType} onValueChange={setServiceType} required>
+                  <SelectTrigger id="serviceType">
+                    <SelectValue placeholder="Seleziona il tipo di consulenza" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {serviceTypes.map((s) => (
+                      <SelectItem key={s.value} value={s.value}>
+                        {s.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
 
-                <p className="text-xs text-muted-foreground">
-                  La modalità, la data e l'orario della consulenza saranno concordati direttamente con lo Studio.
-                </p>
+              <div className="space-y-2">
+                <Label htmlFor="message">Messaggio *</Label>
+                <Textarea
+                  id="message" name="message"
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  rows={8}
+                  required
+                  maxLength={2000}
+                  className="resize-y"
+                />
+              </div>
 
-                <Button
-                  type="submit"
-                  size="lg"
-                  className="w-full gap-2 active:scale-[0.97] transition-transform"
-                  disabled={!isValid || isSubmitting}
-                >
-                  {isSubmitting ? (
-                    "Invio in corso…"
-                  ) : (
-                    <>
-                      <Send size={16} />
-                      Invia richiesta
-                    </>
-                  )}
-                </Button>
-              </form>
-            </ScrollReveal>
+              <div className="space-y-3">
+                <Label>Modalità di consulenza preferita *</Label>
+                <RadioGroup value={consultationMode} onValueChange={setConsultationMode} className="grid sm:grid-cols-2 gap-3">
+                  <label
+                    htmlFor="mode-webcall"
+                    className={`flex items-center gap-3 p-4 rounded-lg border cursor-pointer transition-all duration-200 ${
+                      consultationMode === "webcall"
+                        ? "border-accent bg-accent/5 shadow-sm"
+                        : "border-border bg-card hover:border-muted-foreground/30"
+                    }`}
+                  >
+                    <RadioGroupItem value="webcall" id="mode-webcall" />
+                    <div>
+                      <p className="font-medium text-sm text-foreground">Videochiamata</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">Da remoto, modalità da concordare</p>
+                    </div>
+                  </label>
+                  <label
+                    htmlFor="mode-persona"
+                    className={`flex items-center gap-3 p-4 rounded-lg border cursor-pointer transition-all duration-200 ${
+                      consultationMode === "persona"
+                        ? "border-accent bg-accent/5 shadow-sm"
+                        : "border-border bg-card hover:border-muted-foreground/30"
+                    }`}
+                  >
+                    <RadioGroupItem value="persona" id="mode-persona" />
+                    <div>
+                      <p className="font-medium text-sm text-foreground">Di persona</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">Presso lo Studio, su disponibilità</p>
+                    </div>
+                  </label>
+                </RadioGroup>
+              </div>
+
+              <p className="text-xs text-muted-foreground">
+                La modalità, la data e l'orario della consulenza saranno concordati direttamente con lo Studio.
+              </p>
+
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full gap-2 active:scale-[0.97] transition-transform"
+                disabled={!isValid || isSubmitting}
+              >
+                {isSubmitting ? (
+                  "Invio in corso…"
+                ) : (
+                  <>
+                    <Send size={16} />
+                    Invia richiesta
+                  </>
+                )}
+              </Button>
+            </form>
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 };

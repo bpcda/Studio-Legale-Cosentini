@@ -33,7 +33,7 @@ try {
       if (path.split("/").length === 3) {
         const body = page.locator(".prose");
         await body.scrollIntoViewIfNeeded();
-        await page.waitForFunction(() => getComputedStyle(document.querySelector(".prose").closest("[data-reveal]")).opacity === "1");
+        await page.waitForFunction(() => getComputedStyle(document.querySelector(".prose")).opacity === "1");
         await page.evaluate(() => window.scrollTo({top:0,behavior:"instant"}));
       }
       if (process.env.SHOTS) {
@@ -48,13 +48,24 @@ try {
       await page.waitForURL("**/lo-studio#sergio-cosentini");
       await page.waitForFunction(() => {
         const card = document.getElementById("sergio-cosentini");
-        if (!card || getComputedStyle(card.closest("[data-reveal]")).opacity !== "1") return false;
+        if (!card || getComputedStyle(card).opacity !== "1") return false;
         const bounds = card.getBoundingClientRect();
         return bounds.top >= 54 && bounds.bottom <= innerHeight;
       });
     }
     await page.goto("/");
-    if (width < 768) await page.locator("nav button").click();
+    await page.locator(".portrait").evaluate(img => img.decode());
+    await page.locator("#servizi summary").first().focus();
+    await page.keyboard.press("Enter");
+    await page.locator("#servizi details[open] p").waitFor();
+    assert.equal(await page.locator("#servizi details").count(), 6);
+    if (width < 960) {
+      const menu = page.getByRole("button", { name: "Apri menu" });
+      await menu.click();
+      await page.keyboard.press("Escape");
+      assert.equal(await menu.getAttribute("aria-expanded"), "false");
+      await menu.click();
+    }
     await page.getByRole("link", { name: "Lo Studio", exact: true }).click();
     await page.getByRole("button", { name: /Sergio Cosentini/ }).click();
     await page.getByRole("dialog").waitFor();
@@ -80,7 +91,7 @@ try {
     await plain.route("**/*", isolate);
     for (const path of paths) {
       await plain.goto(path);
-      const visible = await plain.evaluate(() => [...document.querySelectorAll("h1,[data-reveal]")].every(el => getComputedStyle(el).opacity === "1"));
+      const visible = await plain.evaluate(() => [...document.querySelectorAll("main, h1, .prose, .publications, .person, .site-links, #servizi summary")].every(el => getComputedStyle(el).opacity === "1" && el.getBoundingClientRect().height > 0));
       if (!visible) errors.push([path,"invisible without JS"]);
     }
     await plain.close();

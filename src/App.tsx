@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/useAuth";
 import CookieBanner from "@/components/CookieBanner";
+import SiteLayout from "./components/SiteLayout";
 import Index from "./pages/Index.tsx";
 import Consulenza from "./pages/Consulenza.tsx";
 import Login from "./pages/Login.tsx";
@@ -35,17 +36,19 @@ const App = ({ path, data }: { path: string; data?: unknown }) => {
           <Toaster />
           <Sonner />
           <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/consulenza" element={<Consulenza />} />
-            <Route path="/lo-studio" element={<LoStudio />} />
+            <Route element={<SiteLayout />}>
+              <Route path="/" element={<Index />} />
+              <Route path="/consulenza" element={<Consulenza />} />
+              <Route path="/lo-studio" element={<LoStudio />} />
+              <Route path="/sentenze-commentate" element={<SentenzeCommentate />} />
+              <Route path="/sentenze-commentate/:id" element={<SentenzaDetail />} />
+              <Route path="/articoli" element={<Articoli />} />
+              <Route path="/articoli/:id" element={<ArticoloDetail />} />
+              <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+              <Route path="/cookie-policy" element={<CookiePolicy />} />
+            </Route>
             <Route path="/login" element={<Login />} />
             <Route path="/dashboard" element={<Suspense fallback={null}><Dashboard /></Suspense>} />
-            <Route path="/sentenze-commentate" element={<SentenzeCommentate />} />
-            <Route path="/sentenze-commentate/:id" element={<SentenzaDetail />} />
-            <Route path="/articoli" element={<Articoli />} />
-            <Route path="/articoli/:id" element={<ArticoloDetail />} />
-            <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-            <Route path="/cookie-policy" element={<CookiePolicy />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
