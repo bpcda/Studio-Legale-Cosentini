@@ -52,11 +52,16 @@ for (const path of paths) {
   const ld = JSON.parse(one('script[type="application/ld+json"]').textContent);
   if (ld["@type"] === "LegalService") {
     assert.equal(ld.address.addressLocality, "Napoli", path);
+    assert.equal(ld.address.streetAddress, "Via Nuova del Campo 14", path);
     assert.equal(ld.telephone, "+390817511775", path);
   }
   if (["/", "/lo-studio", "/consulenza", "/privacy-policy"].includes(path)) {
     assert.doesNotMatch(title + " " + desc, /\bRoma\b/i, path);
     assert.equal(doc.querySelector('a[href="tel:+390698357515"]'), null, path);
+  }
+  if (["/", "/lo-studio", "/consulenza"].includes(path)) {
+    assert.match(one("#root").textContent, /Via Nuova del Campo 14, Napoli/, path);
+    assert.match(one("#root").textContent, /solo su appuntamento/, path);
   }
   if (path === "/") assert.doesNotMatch(one("h1").parentElement.textContent, /1998|due sedi|venticinque anni/i);
   const profile = "/lo-studio#sergio-cosentini";

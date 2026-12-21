@@ -1,3 +1,4 @@
+import { officeLocation, officeVisits } from "@/lib/office";
 import type { ArticleCard } from "@/lib/editorial";
 import { Phone, Mail, MapPin, Scale, FileText, Shield, Landmark, Briefcase, Building2, ChevronDown, Menu, X, ExternalLink, Calendar, BookOpen } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -474,6 +475,8 @@ const Index = () => {
 
             <div className="md:col-span-3">
               <p className="eyebrow mb-4">Napoli</p>
+              <address className="text-sm font-light not-italic mb-2">{officeLocation}</address>
+              <p className="text-muted-foreground text-[13px] mb-2">{officeVisits}</p>
               <a href="tel:+390817511775" className="block text-foreground text-[14px] font-light hover:text-accent transition-colors">081 7511775</a>
             </div>
             <div className="md:col-span-4">

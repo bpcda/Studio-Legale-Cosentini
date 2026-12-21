@@ -1,3 +1,4 @@
+import { officeLocation, officeVisits } from "@/lib/office";
 import { authorAnchor } from "@/lib/editorial";
 import { Phone, Mail, MapPin, ChevronRight, ArrowLeft } from "lucide-react";
 import SEO from "@/components/SEO";
@@ -178,17 +179,19 @@ const LoStudio = () => {
 
           <div className="grid sm:grid-cols-2 gap-6 max-w-3xl mx-auto">
             <ScrollReveal delay={0}>
-              <a href="tel:+390817511775" className="block group">
-                <div className="p-6 rounded-lg bg-card border border-border hover:shadow-lg hover:shadow-foreground/5 transition-shadow duration-300">
+              <a href="tel:+390817511775" className="block group h-full">
+                <div className="h-full p-6 rounded-lg bg-card border border-border hover:shadow-lg hover:shadow-foreground/5 transition-shadow duration-300">
                   <Phone size={20} className="text-accent mb-4" />
                   <p className="font-medium text-foreground text-sm mb-1">Sede di Napoli</p>
+                  <p className="text-sm">{officeLocation}</p>
+                  <p className="text-sm text-muted-foreground mb-2">{officeVisits}</p>
                   <p className="text-foreground font-semibold">081 7511775</p>
                 </div>
               </a>
             </ScrollReveal>
             <ScrollReveal delay={80}>
-              <a href="mailto:avvocato@cosentini.it" className="block group">
-                <div className="p-6 rounded-lg bg-card border border-border hover:shadow-lg hover:shadow-foreground/5 transition-shadow duration-300">
+              <a href="mailto:avvocato@cosentini.it" className="block group h-full">
+                <div className="h-full p-6 rounded-lg bg-card border border-border hover:shadow-lg hover:shadow-foreground/5 transition-shadow duration-300">
                   <Mail size={20} className="text-accent mb-4" />
                   <p className="font-medium text-foreground text-sm mb-1">Email</p>
                   <p className="text-accent font-semibold">avvocato@cosentini.it</p>

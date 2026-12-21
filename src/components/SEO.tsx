@@ -1,3 +1,4 @@
+import { officeAddress } from "@/lib/office";
 import { authorPath } from "@/lib/editorial";
 import { Helmet } from "react-helmet-async";
 
@@ -50,8 +51,7 @@ const SEO = ({
     areaServed: { "@type": "Country", name: "Italia" },
     address: {
       "@type": "PostalAddress",
-      addressLocality: "Napoli",
-      addressCountry: "IT",
+      ...officeAddress,
     },
     telephone: "+390817511775",
     email: "avvocato@cosentini.it",
