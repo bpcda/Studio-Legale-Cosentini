@@ -4,10 +4,12 @@ FROM node:20-alpine AS build
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm install
+RUN npm ci
 
 COPY . .
 
+ARG VITE_APPWRITE_ENDPOINT
+ARG VITE_APPWRITE_PROJECT_ID
 RUN npm run build
 
 
@@ -15,8 +17,10 @@ RUN npm run build
 FROM nginx:alpine
 
 # Copia build (Vite → dist)
-COPY --from=build /app/dist /usr/share/nginx/html
+COPY --from=build /app/dist /usr/share/nginx/studio
+RUN chmod -R a+rX /usr/share/nginx/studio
 
+COPY --from=build /app/dist-ssr/redirects.map /etc/nginx/redirects.map
 COPY util/nginx.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 80

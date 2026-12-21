@@ -1,0 +1,74 @@
+import { chromium } from "@playwright/test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
+const baseURL = "http://127.0.0.1:8808";
+const paths = [...readFileSync("dist/sitemap.xml","utf8").matchAll(/<loc>(.*?)<\/loc>/g)].map(m => new URL(m[1]).pathname);
+const errors = [];
+try {
+  for (const width of [390, 1440]) {
+    const options = { baseURL, viewport: { width, height: 900 }, timezoneId: "America/New_York" };
+    const page = await browser.newPage(options);
+    page.setDefaultTimeout(5000);
+    page.on("pageerror", e => errors.push([page.url(), e.message]));
+    page.on("console", m => {
+      if (m.type() === "error" && !m.text().includes("Failed to load resource")) errors.push([page.url(),m.text()]);
+    });
+    const isolate = route => route.request().url().startsWith(baseURL + "/") ? route.continue() : route.abort();
+    await page.route("**/*", isolate);
+    await page.addInitScript(() => { if (window === window.top) localStorage.setItem("cookie_consent", "rejected"); });
+    for (const [i,path] of paths.entries()) {
+      await page.goto(path);
+      await page.waitForFunction(() => document.querySelector("h1").getBoundingClientRect().height > 0);
+      await page.waitForTimeout(150);
+      if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)) errors.push([width,path,"overflow"]);
+      assert.equal(await page.locator("link[rel=canonical]").getAttribute("href"), "https://www.cosentini.it" + path);
+      if (path.split("/").length === 3) {
+        const body = page.locator(".prose");
+        await body.scrollIntoViewIfNeeded();
+        await page.waitForFunction(() => getComputedStyle(document.querySelector(".prose").closest("[data-reveal]")).opacity === "1");
+        await page.evaluate(() => window.scrollTo({top:0,behavior:"instant"}));
+      }
+      if (process.env.SHOTS) {
+        await page.waitForTimeout(1000);
+        await page.screenshot({path: process.env.SHOTS + "/" + width + "-" + i + ".png"});
+      }
+    }
+    await page.goto("/");
+    if (width < 768) await page.locator("nav button").click();
+    await page.getByRole("link", { name: "Lo Studio", exact: true }).click();
+    await page.getByRole("button", { name: /Sergio Cosentini/ }).click();
+    await page.getByRole("dialog").waitFor();
+    await page.keyboard.press("Escape");
+    for (const section of ["articoli", "sentenze-commentate"]) {
+      await page.goto("/" + section);
+      await page.locator('a[href^="/' + section + '/"]').first().click();
+      await page.locator(".prose").waitFor();
+      await page.goBack();
+      await page.locator('a[href^="/' + section + '/"]').first().waitFor();
+    }
+    await page.goto("/consulenza");
+    assert.ok(await page.locator("button[type=submit]").isDisabled());
+    await page.fill("#fullName","Test locale");
+    await page.fill("#email","test@example.invalid");
+    await page.fill("#phone","0000000000");
+    await page.getByRole("combobox").click();
+    await page.getByRole("option").first().click();
+    assert.ok(await page.locator("button[type=submit]").isEnabled());
+    await page.close();
+
+    const plain = await browser.newPage({ ...options, javaScriptEnabled: false });
+    await plain.route("**/*", isolate);
+    for (const path of paths) {
+      await plain.goto(path);
+      const visible = await plain.evaluate(() => [...document.querySelectorAll("h1,[data-reveal]")].every(el => getComputedStyle(el).opacity === "1"));
+      if (!visible) errors.push([path,"invisible without JS"]);
+    }
+    await plain.close();
+    console.log("Checked",width,errors);
+  }
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+}

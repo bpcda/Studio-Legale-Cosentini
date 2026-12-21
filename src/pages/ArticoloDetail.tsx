@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { databases, isConfigured, DB_ID, COLLECTIONS, normalizeDoc } from "@/lib/appwrite";
+import type { Article } from "@/lib/editorial";
+import { Link } from "react-router-dom";
+import { usePublicPage } from "@/hooks/usePublicPage";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -9,36 +9,8 @@ import { ArrowLeft, Calendar, FileText } from "lucide-react";
 import logoCosentini from "@/assets/logo-cosentini.png";
 import SEO from "@/components/SEO";
 
-interface Article {
-  id: string;
-  title: string;
-  excerpt: string | null;
-  content: string | null;
-  external_url: string | null;
-  tags: string[];
-  author_name: string | null;
-  date: string;
-  created_at: string;
-}
-
 const ArticoloDetail = () => {
-  const { id } = useParams<{ id: string }>();
-  const [article, setArticle] = useState<Article | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchArticle = async () => {
-      if (!isConfigured || !id) return;
-      try {
-        const doc = await databases.getDocument(DB_ID, COLLECTIONS.articles, id);
-        setArticle(normalizeDoc<Article>(doc));
-      } catch (err) {
-        console.error("fetchArticle error:", err);
-      }
-      setLoading(false);
-    };
-    fetchArticle();
-  }, [id]);
+  const { data: article, isLoading: loading } = usePublicPage<Article>();
 
   if (loading) {
     return (
@@ -61,6 +33,7 @@ const ArticoloDetail = () => {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4">
         <FileText className="h-16 w-16 text-muted-foreground/40" />
+        <SEO title="Pagina non trovata" noindex />
         <p className="text-muted-foreground">Articolo non trovato.</p>
         <Link to="/articoli">
           <Button variant="outline" className="gap-1.5">
@@ -76,8 +49,9 @@ const ArticoloDetail = () => {
     <div className="min-h-screen bg-background">
       <SEO
         title={article.title}
-        description={article.excerpt || (article.content?.replace(/<[^>]*>/g, "").slice(0, 155) + "…") || undefined}
-        path={`/articoli/${article.id}`}
+        description={article.description}
+        articleModified={article.updated_at}
+        path={`/articoli/${article.slug}`}
         type="article"
         articleDate={article.date}
         articleAuthor={article.author_name || undefined}
@@ -99,13 +73,13 @@ const ArticoloDetail = () => {
       <main className="max-w-4xl mx-auto px-6 py-12">
         <ScrollReveal>
           <div className="mb-8">
-            <h1 className="text-2xl sm:text-3xl font-semibold text-foreground tracking-tight leading-tight" style={{ textWrap: "balance" as any }}>
+            <h1 className="text-2xl sm:text-3xl font-semibold text-foreground tracking-tight leading-tight" style={{ textWrap: "balance" }}>
               {article.title}
             </h1>
             <div className="flex items-center gap-3 text-sm text-muted-foreground mt-2">
               <div className="flex items-center gap-1.5">
                 <Calendar className="h-4 w-4" />
-                {new Date(article.date).toLocaleDateString("it-IT", {
+                {new Date(article.date).toLocaleDateString("it-IT", { timeZone: "Europe/Rome",
                   day: "2-digit", month: "long", year: "numeric",
                 })}
               </div>

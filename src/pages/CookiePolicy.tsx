@@ -129,7 +129,7 @@ const CookiePolicy = () => {
           </section>
 
           <p className="text-xs text-muted-foreground pt-4 border-t border-border">
-            Ultimo aggiornamento: {new Date().toLocaleDateString("it-IT", { day: "2-digit", month: "long", year: "numeric" })}
+            Ultimo aggiornamento: 21 marzo 2026
           </p>
         </div>
       </main>

@@ -1,11 +1,12 @@
+import type { ArticleCard } from "@/lib/editorial";
 import { Phone, Mail, MapPin, Scale, FileText, Shield, Landmark, Briefcase, Building2, ChevronDown, Menu, X, ExternalLink, Calendar, BookOpen } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import ScrollReveal from "@/components/ScrollReveal";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import logoCosentini from "@/assets/logo-cosentini.png";
-import { databases, isConfigured, Query, DB_ID, COLLECTIONS, normalizeDocs } from "@/lib/appwrite";
+import { usePublicPage } from "@/hooks/usePublicPage";
 import SEO from "@/components/SEO";
 import LegalRankBadge from "@/components/LegalRankBadge";
 
@@ -70,28 +71,7 @@ const Logo = ({ className = "h-10" }: { className?: string }) => (
 
 const Index = () => {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [articles, setArticles] = useState<any[]>([]);
-  const [articlesLoading, setArticlesLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchArticles = async () => {
-      if (!isConfigured) {
-        setArticlesLoading(false);
-        return;
-      }
-      try {
-        const res = await databases.listDocuments(DB_ID, COLLECTIONS.articles, [
-          Query.orderDesc("date"),
-          Query.limit(6),
-        ]);
-        setArticles(normalizeDocs(res.documents));
-      } catch (err) {
-        console.error("fetchArticles error:", err);
-      }
-      setArticlesLoading(false);
-    };
-    fetchArticles();
-  }, []);
+  const { data: articles = [], isLoading: articlesLoading } = usePublicPage<ArticleCard[]>();
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -153,7 +133,7 @@ const Index = () => {
           </a>
 
           {/* Desktop nav */}
-          <div className="hidden md:flex items-center gap-10">
+          <div className="site-links hidden md:flex items-center gap-10">
             {navItems.map((item) =>
               item.isRoute ? (
                 <Link
@@ -185,6 +165,7 @@ const Index = () => {
           <button
             className="md:hidden p-2 text-foreground active:scale-95 transition-transform"
             onClick={() => setMenuOpen(!menuOpen)}
+            aria-expanded={menuOpen}
             aria-label="Apri menu di navigazione"
           >
             {menuOpen ? <X size={20} strokeWidth={1.25} /> : <Menu size={20} strokeWidth={1.25} />}
@@ -226,6 +207,7 @@ const Index = () => {
         )}
       </nav>
 
+      <main>
       {/* Hero — editorial, institutional */}
       <section className="relative min-h-[88vh] flex items-center bg-primary overflow-hidden" aria-label="Introduzione">
         {/* very subtle architectural texture: vertical hairlines */}
@@ -253,7 +235,7 @@ const Index = () => {
               </p>
               <h1
                 className="font-serif font-light text-primary-foreground leading-[1.02] mb-10 opacity-0 animate-fade-in-up text-5xl md:text-7xl lg:text-[5.5rem] tracking-tight"
-                style={{ animationDelay: "200ms", textWrap: "balance" as any }}
+                style={{ animationDelay: "200ms", textWrap: "balance" }}
               >
                 Studio Legale
                 <br />
@@ -314,7 +296,7 @@ const Index = () => {
                   <span className="rule-accent" />
                   01 — Practice
                 </p>
-                <h2 className="text-4xl md:text-5xl font-serif font-light text-foreground leading-[1.05] tracking-tight" style={{ textWrap: "balance" as any }}>
+                <h2 className="text-4xl md:text-5xl font-serif font-light text-foreground leading-[1.05] tracking-tight" style={{ textWrap: "balance" }}>
                   Aree di
                   <br />
                   <span className="italic">competenza</span>
@@ -365,7 +347,7 @@ const Index = () => {
                   <span className="rule-accent" />
                   02 — Pubblicazioni
                 </p>
-                <h2 className="text-4xl md:text-5xl font-serif font-light text-foreground leading-[1.05] tracking-tight" style={{ textWrap: "balance" as any }}>
+                <h2 className="text-4xl md:text-5xl font-serif font-light text-foreground leading-[1.05] tracking-tight" style={{ textWrap: "balance" }}>
                   Articoli e <span className="italic">approfondimenti</span>
                 </h2>
               </div>
@@ -398,14 +380,14 @@ const Index = () => {
             <div className="grid md:grid-cols-3 border-t border-l border-border">
               {articles.map((article, i) => {
                 const isExt = !!article.external_url;
-                const excerpt = (article.excerpt || article.content || "").replace(/<[^>]*>/g, "");
+                const excerpt = (article.excerpt || "").replace(/<[^>]*>/g, "");
                 const words = excerpt.split(/\s+/).filter(Boolean);
                 const truncated = words.length > 28 ? words.slice(0, 28).join(" ") + "…" : excerpt;
 
-                const Wrapper: any = isExt ? "a" : Link;
+                const Wrapper: React.ElementType = isExt ? "a" : Link;
                 const wrapperProps = isExt
                   ? { href: article.external_url, target: "_blank", rel: "noopener noreferrer" }
-                  : { to: `/articoli/${article.id}` };
+                  : { to: `/articoli/${article.slug}` };
 
                 return (
                   <ScrollReveal key={article.id} delay={i * 80}>
@@ -415,7 +397,7 @@ const Index = () => {
                     >
                       <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.18em] text-muted-foreground mb-6">
                         <time dateTime={article.date}>
-                          {new Date(article.date).toLocaleDateString("it-IT", {
+                          {new Date(article.date).toLocaleDateString("it-IT", { timeZone: "Europe/Rome",
                             day: "numeric", month: "long", year: "numeric",
                           })}
                         </time>
@@ -474,7 +456,7 @@ const Index = () => {
                     <span className="inline-block w-8 h-px bg-primary-foreground/40" />
                     03 — Contatti
                   </p>
-                  <h2 className="text-4xl md:text-5xl lg:text-6xl font-serif font-light text-primary-foreground leading-[1.05] tracking-tight" style={{ textWrap: "balance" as any }}>
+                  <h2 className="text-4xl md:text-5xl lg:text-6xl font-serif font-light text-primary-foreground leading-[1.05] tracking-tight" style={{ textWrap: "balance" }}>
                     Una <span className="italic">conversazione</span>
                     <br />
                     può cambiare un esito.
@@ -513,6 +495,8 @@ const Index = () => {
           </ScrollReveal>
         </div>
       </section>
+
+      </main>
 
       {/* Footer */}
       <footer className="border-t border-border py-16 md:py-20" role="contentinfo">

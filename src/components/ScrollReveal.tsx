@@ -11,6 +11,10 @@ const ScrollReveal = ({ children, className = "", delay = 0 }: ScrollRevealProps
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
+    if (!("IntersectionObserver" in window)) {
+      setIsVisible(true);
+      return;
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -18,7 +22,7 @@ const ScrollReveal = ({ children, className = "", delay = 0 }: ScrollRevealProps
           observer.unobserve(entry.target);
         }
       },
-      { threshold: 0.15 }
+      { threshold: 0 }
     );
 
     if (ref.current) observer.observe(ref.current);
@@ -27,7 +31,7 @@ const ScrollReveal = ({ children, className = "", delay = 0 }: ScrollRevealProps
 
   return (
     <div
-      ref={ref}
+      ref={ref} data-reveal
       className={`transition-all duration-700 ${className}`}
       style={{
         opacity: isVisible ? 1 : 0,

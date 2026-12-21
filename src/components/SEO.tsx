@@ -11,6 +11,8 @@ interface SEOProps {
   path?: string;
   type?: "website" | "article";
   articleDate?: string;
+  articleModified?: string;
+  people?: { name: string; jobTitle?: string }[];
   articleAuthor?: string;
   noindex?: boolean;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
@@ -23,6 +25,8 @@ const SEO = ({
   type = "website",
   articleDate,
   articleAuthor,
+  articleModified,
+  people,
   noindex = false,
   jsonLd,
 }: SEOProps) => {
@@ -35,6 +39,7 @@ const SEO = ({
     name: SITE_NAME,
     url: BASE_URL,
     description: DEFAULT_DESCRIPTION,
+    member: people?.map(person => ({ "@type": "Person", ...person })),
     areaServed: ["Napoli", "Roma", "Italia"],
     address: [
       {
@@ -62,6 +67,9 @@ const SEO = ({
         "@context": "https://schema.org",
         "@type": "Article",
         headline: title,
+        description,
+        mainEntityOfPage: url,
+        dateModified: articleModified && Date.parse(articleModified) >= Date.parse(articleDate) ? articleModified : undefined,
         datePublished: articleDate,
         ...(articleAuthor && { author: { "@type": "Person", name: articleAuthor } }),
         publisher: { "@type": "Organization", name: SITE_NAME },
@@ -76,7 +84,7 @@ const SEO = ({
     <Helmet>
       <title>{fullTitle}</title>
       <meta name="description" content={description} />
-      <link rel="canonical" href={url} />
+      {!noindex && <link rel="canonical" href={url} />}
 
       {noindex && <meta name="robots" content="noindex, nofollow" />}
 
@@ -89,7 +97,7 @@ const SEO = ({
       <meta property="og:locale" content="it_IT" />
 
       {/* Twitter */}
-      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:card" content="summary" />
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={description} />
 
@@ -102,9 +110,9 @@ const SEO = ({
       )}
 
       {/* JSON-LD */}
-      {ldArray.map((ld, i) => (
+      {!noindex && ldArray.map((ld, i) => (
         <script key={i} type="application/ld+json">
-          {JSON.stringify(ld)}
+          {JSON.stringify(ld).replace(/</g, "\\u003c")}
         </script>
       ))}
     </Helmet>

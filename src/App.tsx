@@ -1,5 +1,6 @@
+import { lazy, Suspense, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -8,7 +9,6 @@ import CookieBanner from "@/components/CookieBanner";
 import Index from "./pages/Index.tsx";
 import Consulenza from "./pages/Consulenza.tsx";
 import Login from "./pages/Login.tsx";
-import Dashboard from "./pages/Dashboard.tsx";
 import NotFound from "./pages/NotFound.tsx";
 import SentenzeCommentate from "./pages/SentenzeCommentate.tsx";
 import SentenzaDetail from "./pages/SentenzaDetail.tsx";
@@ -18,21 +18,27 @@ import PrivacyPolicy from "./pages/PrivacyPolicy.tsx";
 import CookiePolicy from "./pages/CookiePolicy.tsx";
 import LoStudio from "./pages/LoStudio.tsx";
 
-const queryClient = new QueryClient();
+const Dashboard = lazy(() => import("./pages/Dashboard"));
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <AuthProvider>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
+const App = ({ path, data }: { path: string; data?: unknown }) => {
+  const [queryClient] = useState(() => {
+    const client = new QueryClient();
+    if (data != null) client.setQueryData(["page", path], data);
+    return client;
+  });
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/consulenza" element={<Consulenza />} />
             <Route path="/lo-studio" element={<LoStudio />} />
             <Route path="/login" element={<Login />} />
-            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/dashboard" element={<Suspense fallback={null}><Dashboard /></Suspense>} />
             <Route path="/sentenze-commentate" element={<SentenzeCommentate />} />
             <Route path="/sentenze-commentate/:id" element={<SentenzaDetail />} />
             <Route path="/articoli" element={<Articoli />} />
@@ -43,10 +49,10 @@ const App = () => (
             <Route path="*" element={<NotFound />} />
           </Routes>
           <CookieBanner />
-        </BrowserRouter>
-      </TooltipProvider>
-    </AuthProvider>
-  </QueryClientProvider>
-);
+        </TooltipProvider>
+      </AuthProvider>
+    </QueryClientProvider>
+  );
+};
 
 export default App;

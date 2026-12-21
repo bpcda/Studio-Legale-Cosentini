@@ -1,0 +1,91 @@
+import { strict as assert } from "node:assert";
+import { readFileSync } from "node:fs";
+import { JSDOM } from "jsdom";
+
+const origin = "https://www.cosentini.it";
+const base = "http://127.0.0.1:8808";
+async function get(path, status = 200, host = "www.cosentini.it", proto = "https") {
+  const { request } = await import("node:http");
+  return new Promise((resolve, reject) => {
+    request(base + path, { headers: { Host: host, "X-Forwarded-Proto": proto } }, res => {
+      let body = "";
+      res.setEncoding("utf8").on("data", chunk => body += chunk).on("end", () => {
+        if (res.statusCode !== status) return reject(Error(path + " expected " + status + " got " + res.statusCode));
+        resolve({ body, location: res.headers.location });
+      });
+    }).on("error", reject).end();
+  });
+}
+
+const xml = new JSDOM((await get("/sitemap.xml")).body, { contentType: "application/xml" });
+const paths = [...xml.window.document.querySelectorAll("loc")].map(loc => {
+  const url = new URL(loc.textContent);
+  assert.equal(loc.textContent, origin + url.pathname);
+  return url.pathname;
+});
+const slugs = JSON.parse(readFileSync("seo/slugs.json", "utf8"));
+const expected = ["/","/lo-studio","/articoli","/sentenze-commentate","/privacy-policy","/cookie-policy","/consulenza"];
+for (const [section, registry] of Object.entries(slugs)) {
+  for (const slug of Object.values(registry)) expected.push("/" + section + "/" + slug);
+}
+assert.deepEqual(paths.sort(), expected.sort());
+const titles = new Set(), descriptions = new Set(), links = new Set();
+for (const path of paths) {
+  const { body } = await get(path);
+  const doc = new JSDOM(body).window.document;
+  function one(selector) {
+    const els = doc.querySelectorAll(selector);
+    assert.equal(els.length, 1, path + " " + selector);
+    return els[0];
+  }
+  const title = one("title").textContent;
+  const desc = one('meta[name=description]').content;
+  assert.ok(title && desc && !titles.has(title) && !descriptions.has(desc), path);
+  titles.add(title);
+  descriptions.add(desc);
+  assert.equal(one('link[rel=canonical]').href, origin + path);
+  assert.equal(one('meta[property="og:url"]').content, origin + path);
+  for (const prefix of ['property="og:', 'name="twitter:']) {
+    assert.equal(one("meta[" + prefix + 'title"]').content, title);
+    assert.equal(one("meta[" + prefix + 'description"]').content, desc);
+  }
+  assert.ok(!doc.querySelector('meta[name=robots]') && !/lorem ipsum/i.test(body));
+  const ld = JSON.parse(one('script[type="application/ld+json"]').textContent);
+  const heading = one("h1").textContent.trim();
+  if (path.split("/").length === 3) {
+    assert.equal(ld["@type"], "Article");
+    assert.equal(ld.url, origin + path);
+    assert.equal(ld.headline, heading);
+    assert.ok(Date.parse(ld.datePublished));
+    if (ld.author) assert.ok(doc.body.textContent.includes(ld.author.name));
+  }
+  const text = one("#root").textContent.replace(/\s+/g," ").trim();
+  assert.ok(text.length > 150);
+  for (const link of doc.querySelectorAll("a[href]")) {
+    const url = new URL(link.getAttribute("href"), origin + path);
+    if (url.origin !== origin) continue;
+    assert.ok(paths.includes(url.pathname), path + " -> " + url.pathname);
+    if (url.hash && url.pathname === path) assert.ok(doc.getElementById(url.hash.slice(1)), url.hash);
+    links.add(url.pathname);
+  }
+  console.log(200, path, title, "\n", desc, "\n", text.slice(0, 170));
+}
+assert.deepEqual([...links].sort(), paths);
+const robots = (await get("/robots.txt")).body;
+assert.ok(robots.includes("Sitemap: " + origin + "/sitemap.xml") && !/disallow:\s*\//i.test(robots));
+for (const line of readFileSync("dist-ssr/redirects.map","utf8").trim().split("\n")) {
+  const [from, to] = line.slice(0,-1).split(" ");
+  assert.ok(paths.includes(to));
+  for (const host of ["www.cosentini.it","cosentini.it"]) {
+    assert.equal((await get(from + "?ref=x",301,host,"http")).location,origin + to + "?ref=x");
+    assert.equal((await get(from,301,host)).location,origin + to);
+  }
+}
+for (const [host, proto] of [["cosentini.it","https"],["www.cosentini.it","http"]]) {
+  assert.equal((await get("/lo-studio",301,host,proto)).location,origin + "/lo-studio");
+}
+for (const path of ["/404","/404.html","/private","/missing","/articoli/missing","/sentenze-commentate/missing","/assets/missing.js"]) {
+  assert.match((await get(path,404)).body,/noindex/);
+}
+for (const path of ["/login","/dashboard"]) assert.match((await get(path)).body,/noindex/);
+console.log("OK", paths.length, "URLs, metadata, links, robots, redirects, 404");

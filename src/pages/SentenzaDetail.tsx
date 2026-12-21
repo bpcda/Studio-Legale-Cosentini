@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
-import { databases, isConfigured, DB_ID, COLLECTIONS, normalizeDoc } from "@/lib/appwrite";
+import type { Sentence } from "@/lib/editorial";
+import { Link } from "react-router-dom";
+import { usePublicPage } from "@/hooks/usePublicPage";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -9,35 +9,8 @@ import { ArrowLeft, Download, Calendar, FileText } from "lucide-react";
 import logoCosentini from "@/assets/logo-cosentini.png";
 import SEO from "@/components/SEO";
 
-interface Sentence {
-  id: string;
-  title: string;
-  tags: string[];
-  comment: string;
-  pdf_url: string;
-  author_name: string | null;
-  author_team_member_id: string | null;
-  created_at: string;
-}
-
 const SentenzaDetail = () => {
-  const { id } = useParams<{ id: string }>();
-  const [sentence, setSentence] = useState<Sentence | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchSentence = async () => {
-      if (!isConfigured || !id) return;
-      try {
-        const doc = await databases.getDocument(DB_ID, COLLECTIONS.commented_sentences, id);
-        setSentence(normalizeDoc<Sentence>(doc));
-      } catch (err) {
-        console.error("fetchSentence error:", err);
-      }
-      setLoading(false);
-    };
-    fetchSentence();
-  }, [id]);
+  const { data: sentence, isLoading: loading } = usePublicPage<Sentence>();
 
   if (loading) {
     return (
@@ -60,6 +33,7 @@ const SentenzaDetail = () => {
     return (
       <div className="min-h-screen bg-background flex flex-col items-center justify-center gap-4">
         <FileText className="h-16 w-16 text-muted-foreground/40" />
+        <SEO title="Pagina non trovata" noindex />
         <p className="text-muted-foreground">Sentenza non trovata.</p>
         <Link to="/sentenze-commentate">
           <Button variant="outline" className="gap-1.5">
@@ -75,8 +49,9 @@ const SentenzaDetail = () => {
     <div className="min-h-screen bg-background">
       <SEO
         title={sentence.title}
-        description={sentence.comment?.replace(/<[^>]*>/g, "").slice(0, 155) + "…"}
-        path={`/sentenze-commentate/${sentence.id}`}
+        description={sentence.description}
+        articleModified={sentence.updated_at}
+        path={`/sentenze-commentate/${sentence.slug}`}
         type="article"
         articleDate={sentence.created_at}
         articleAuthor={sentence.author_name || undefined}
@@ -104,7 +79,7 @@ const SentenzaDetail = () => {
             <div className="flex items-center gap-3 text-sm text-muted-foreground mt-2">
               <div className="flex items-center gap-1.5">
                 <Calendar className="h-4 w-4" />
-                {new Date(sentence.created_at).toLocaleDateString("it-IT", {
+                {new Date(sentence.created_at).toLocaleDateString("it-IT", { timeZone: "Europe/Rome",
                   day: "2-digit",
                   month: "long",
                   year: "numeric",

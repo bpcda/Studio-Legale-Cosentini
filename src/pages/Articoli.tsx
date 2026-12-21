@@ -1,25 +1,13 @@
-import { useEffect, useState } from "react";
+import type { ArticleCard } from "@/lib/editorial";
 import SEO from "@/components/SEO";
 import { Link } from "react-router-dom";
-import { databases, isConfigured, Query, DB_ID, COLLECTIONS, normalizeDocs } from "@/lib/appwrite";
+import { usePublicPage } from "@/hooks/usePublicPage";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import ScrollReveal from "@/components/ScrollReveal";
 import { FileText, ArrowLeft, ExternalLink, Calendar, BookOpen } from "lucide-react";
 import logoCosentini from "@/assets/logo-cosentini.png";
-
-interface Article {
-  id: string;
-  title: string;
-  excerpt: string | null;
-  content: string | null;
-  external_url: string | null;
-  tags: string[];
-  author_name: string | null;
-  date: string;
-  created_at: string;
-}
 
 const stripHtml = (html: string) => html.replace(/<[^>]*>/g, "");
 
@@ -30,30 +18,9 @@ const truncate = (text: string, wordLimit: number) => {
 };
 
 const Articoli = () => {
-  const [articles, setArticles] = useState<Article[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data: articles = [], isLoading: loading } = usePublicPage<ArticleCard[]>();
 
-  useEffect(() => {
-    const fetchArticles = async () => {
-      if (!isConfigured) {
-        setLoading(false);
-        return;
-      }
-      try {
-        const res = await databases.listDocuments(DB_ID, COLLECTIONS.articles, [
-          Query.orderDesc("date"),
-          Query.limit(100),
-        ]);
-        setArticles(normalizeDocs<Article>(res.documents));
-      } catch (err) {
-        console.error("fetchArticles error:", err);
-      }
-      setLoading(false);
-    };
-    fetchArticles();
-  }, []);
-
-  const isExternal = (a: Article) => !!a.external_url;
+  const isExternal = (a: ArticleCard) => !!a.external_url;
 
   return (
     <div className="min-h-screen bg-background">
@@ -115,13 +82,13 @@ const Articoli = () => {
                           <h2 className="text-lg font-medium text-foreground leading-snug">{a.title}</h2>
                         </a>
                       ) : (
-                        <Link to={`/articoli/${a.id}`} className="hover:underline underline-offset-2">
+                        <Link to={`/articoli/${a.slug}`} className="hover:underline underline-offset-2">
                           <h2 className="text-lg font-medium text-foreground leading-snug">{a.title}</h2>
                         </Link>
                       )}
                       <div className="flex items-center gap-2 text-xs text-muted-foreground">
                         <Calendar className="h-3.5 w-3.5" />
-                        {new Date(a.date).toLocaleDateString("it-IT", {
+                        {new Date(a.date).toLocaleDateString("it-IT", { timeZone: "Europe/Rome",
                           day: "2-digit", month: "long", year: "numeric",
                         })}
                         {a.author_name && (
@@ -138,7 +105,7 @@ const Articoli = () => {
                           </Button>
                         </a>
                       ) : (
-                        <Link to={`/articoli/${a.id}`}>
+                        <Link to={`/articoli/${a.slug}`}>
                           <Button variant="default" size="sm" className="gap-1.5 active:scale-[0.97] transition-transform">
                             <BookOpen className="h-3.5 w-3.5" />
                             Leggi
@@ -161,7 +128,7 @@ const Articoli = () => {
                   )}
 
                   <p className="text-sm text-muted-foreground leading-relaxed">
-                    {truncate(a.excerpt || a.content || "", 50)}
+                    {truncate(a.excerpt || "", 50)}
                   </p>
                 </article>
               </ScrollReveal>

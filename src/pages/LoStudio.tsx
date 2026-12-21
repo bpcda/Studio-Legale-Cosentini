@@ -4,8 +4,8 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import ScrollReveal from "@/components/ScrollReveal";
-import { useState, useEffect } from "react";
-import { databases, isConfigured, Query, DB_ID, COLLECTIONS, normalizeDocs } from "@/lib/appwrite";
+import { useState } from "react";
+import { usePublicPage } from "@/hooks/usePublicPage";
 import logoCosentini from "@/assets/logo-cosentini.png";
 
 interface TeamMember {
@@ -21,29 +21,8 @@ interface TeamMember {
 }
 
 const LoStudio = () => {
-  const [members, setMembers] = useState<TeamMember[]>([]);
   const [selectedMember, setSelectedMember] = useState<TeamMember | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchMembers = async () => {
-      if (!isConfigured) {
-        setLoading(false);
-        return;
-      }
-      try {
-        const res = await databases.listDocuments(DB_ID, COLLECTIONS.team_members, [
-          Query.orderAsc("display_order"),
-          Query.limit(100),
-        ]);
-        setMembers(normalizeDocs(res.documents));
-      } catch (err) {
-        console.error("fetchMembers error:", err);
-      }
-      setLoading(false);
-    };
-    fetchMembers();
-  }, []);
+  const { data: members = [] } = usePublicPage<TeamMember[]>();
 
   return (
     <div className="min-h-screen bg-background">
@@ -51,6 +30,7 @@ const LoStudio = () => {
         title="Lo Studio"
         description="Scopri lo Studio Legale Cosentini: chi siamo, le nostre competenze e il nostro team di avvocati a Napoli e Roma."
         path="/lo-studio"
+        people={members.map(m => ({ name: m.full_name, jobTitle: m.role_title || undefined }))}
       />
       {/* Nav */}
       <nav className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-border">
@@ -70,6 +50,7 @@ const LoStudio = () => {
         </div>
       </nav>
 
+      <main>
       {/* Hero */}
       <section className="py-20 md:py-28 bg-primary">
         <div className="max-w-6xl mx-auto px-6">
@@ -82,7 +63,7 @@ const LoStudio = () => {
             </p>
             <h1
               className="text-4xl md:text-5xl lg:text-6xl font-serif font-semibold text-primary-foreground leading-[1.08] mb-6 opacity-0 animate-fade-in-up"
-              style={{ animationDelay: "250ms", textWrap: "balance" as any }}
+              style={{ animationDelay: "250ms", textWrap: "balance" }}
             >
               Lo Studio
             </h1>
@@ -105,7 +86,7 @@ const LoStudio = () => {
               <p className="text-accent font-medium text-sm tracking-widest uppercase mb-4">Chi siamo</p>
               <h2
                 className="text-3xl md:text-4xl font-serif font-semibold text-foreground mb-8 leading-tight"
-                style={{ textWrap: "balance" as any }}
+                style={{ textWrap: "balance" }}
               >
                 Esperienza e competenza al servizio dei vostri diritti
               </h2>
@@ -129,7 +110,7 @@ const LoStudio = () => {
                 <p className="text-accent font-medium text-sm tracking-widest uppercase mb-4">Il Team</p>
                 <h2
                   className="text-3xl md:text-4xl font-serif font-semibold text-foreground leading-tight"
-                  style={{ textWrap: "balance" as any }}
+                  style={{ textWrap: "balance" }}
                 >
                   I professionisti dello studio
                 </h2>
@@ -186,7 +167,7 @@ const LoStudio = () => {
               <p className="text-accent font-medium text-sm tracking-widest uppercase mb-4">Contatti</p>
               <h2
                 className="text-3xl md:text-4xl font-serif font-semibold text-foreground leading-tight"
-                style={{ textWrap: "balance" as any }}
+                style={{ textWrap: "balance" }}
               >
                 Come raggiungerci
               </h2>
@@ -232,6 +213,8 @@ const LoStudio = () => {
           </div>
         </div>
       </section>
+
+      </main>
 
       {/* Footer */}
       <footer className="border-t border-border py-12" role="contentinfo">

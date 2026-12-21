@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import type { SentenceCard } from "@/lib/editorial";
 import SEO from "@/components/SEO";
 import { Link } from "react-router-dom";
-import { databases, isConfigured, Query, DB_ID, COLLECTIONS, normalizeDocs } from "@/lib/appwrite";
+import { usePublicPage } from "@/hooks/usePublicPage";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -9,40 +9,8 @@ import ScrollReveal from "@/components/ScrollReveal";
 import { FileText, ArrowLeft, ExternalLink, Calendar, BookOpen } from "lucide-react";
 import logoCosentini from "@/assets/logo-cosentini.png";
 
-interface Sentence {
-  id: string;
-  title: string;
-  tags: string[];
-  comment: string;
-  pdf_url: string;
-  author_name: string | null;
-  author_team_member_id: string | null;
-  created_at: string;
-}
-
 const SentenzeCommentate = () => {
-  const [sentences, setSentences] = useState<Sentence[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    const fetchAll = async () => {
-      if (!isConfigured) {
-        setLoading(false);
-        return;
-      }
-      try {
-        const res = await databases.listDocuments(DB_ID, COLLECTIONS.commented_sentences, [
-          Query.orderDesc("$createdAt"),
-          Query.limit(100),
-        ]);
-        setSentences(normalizeDocs<Sentence>(res.documents));
-      } catch (err) {
-        console.error("fetchSentences error:", err);
-      }
-      setLoading(false);
-    };
-    fetchAll();
-  }, []);
+  const { data: sentences = [], isLoading: loading } = usePublicPage<SentenceCard[]>();
 
   return (
     <div className="min-h-screen bg-background">
@@ -99,14 +67,14 @@ const SentenzeCommentate = () => {
                 <article className="rounded-lg border border-border bg-card p-6 hover:shadow-md transition-shadow duration-300">
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-4">
                     <div className="space-y-1.5">
-                      <Link to={`/sentenze-commentate/${s.id}`} className="hover:underline underline-offset-2">
+                      <Link to={`/sentenze-commentate/${s.slug}`} className="hover:underline underline-offset-2">
                         <h2 className="text-lg font-medium text-foreground leading-snug">
                           {s.title}
                         </h2>
                       </Link>
                       <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
                         <Calendar className="h-3.5 w-3.5" />
-                        {new Date(s.created_at).toLocaleDateString("it-IT", {
+                        {new Date(s.created_at).toLocaleDateString("it-IT", { timeZone: "Europe/Rome",
                           day: "2-digit",
                           month: "long",
                           year: "numeric",
@@ -114,7 +82,7 @@ const SentenzeCommentate = () => {
                       </div>
                     </div>
                     <div className="flex gap-2 shrink-0">
-                      <Link to={`/sentenze-commentate/${s.id}`}>
+                      <Link to={`/sentenze-commentate/${s.slug}`}>
                         <Button variant="default" size="sm" className="gap-1.5 active:scale-[0.97] transition-transform">
                           <BookOpen className="h-3.5 w-3.5" />
                           Leggi
