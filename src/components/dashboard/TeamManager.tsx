@@ -1,3 +1,4 @@
+import { teamPhoto } from "@/lib/teamPhoto";
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
   databases, storage, isConfigured, Query, ID, Permission, Role,
@@ -117,7 +118,7 @@ const TeamManager = () => {
       const created = await storage.createFile(
         BUCKETS.team_photos,
         ID.unique(),
-        file,
+        teamPhoto(file),
         [Permission.read(Role.any()), Permission.delete(Role.label("admin"))]
       );
       return { url: getFileUrl(BUCKETS.team_photos, created.$id), fileId: created.$id };
@@ -295,7 +296,7 @@ const TeamManager = () => {
                   <p className="text-sm text-muted-foreground">Trascina una foto o clicca per selezionarla</p>
                 </div>
               )}
-              <input id="team-photo-input" type="file" accept="image/*" className="hidden" onChange={handleFileSelect} />
+              <input id="team-photo-input" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg" className="hidden" onChange={handleFileSelect} />
             </div>
           </div>
 

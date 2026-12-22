@@ -140,7 +140,7 @@ async function main() {
   // 3. Buckets
   await ok(
     storage.createBucket(
-      "team-photos",
+      "team_photos",
       "Team Photos",
       [Permission.read(Role.any()), Permission.create(Role.label("admin")), Permission.delete(Role.label("admin"))],
       false, // fileSecurity → use bucket-wide perms by default; per-file perms override
@@ -148,7 +148,7 @@ async function main() {
       10 * 1024 * 1024, // maxFileSize 10MB
       ["jpg", "jpeg", "png", "webp"]
     ),
-    "bucket team-photos"
+    "bucket team_photos"
   );
 
   await ok(
