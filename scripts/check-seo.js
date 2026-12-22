@@ -97,7 +97,11 @@ for (const path of paths) {
 }
 assert.deepEqual([...links].sort(), paths.sort());
 const robots = (await get("/robots.txt")).body;
-assert.ok(robots.includes("Sitemap: " + origin + "/sitemap.xml") && !/disallow:\s*\//i.test(robots));
+assert.ok(robots.includes("Sitemap: " + origin + "/sitemap.xml"));
+const groups = robots.split(/\n\s*\n/);
+assert.ok(groups.some(group => /^User-agent: OAI-SearchBot\s*\nAllow: \/$/im.test(group)));
+assert.ok(groups.some(group => /^User-agent: GPTBot\s*\nDisallow: \/$/im.test(group)));
+assert.ok(groups.some(group => /^User-agent: \*\s*\nAllow: \/$/im.test(group)));
 const rules = new Map(Object.entries(JSON.parse(readFileSync("seo/wordpress.json","utf8"))));
 for (const [section, registry] of Object.entries(slugs)) {
   for (const [id, slug] of Object.entries(registry)) {
