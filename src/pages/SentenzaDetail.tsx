@@ -1,3 +1,4 @@
+import ReadingLinks from "@/components/ReadingLinks";
 import Byline from "@/components/Byline";
 import type { Sentence } from "@/lib/editorial";
 import { Link } from "react-router-dom";
@@ -60,6 +61,7 @@ const SentenzaDetail = () => {
                 year: "numeric",
               })}
             </div>
+            <span>{sentence.minutes} min di lettura</span>
             <Byline name={sentence.author_name} />
           </div>
 
@@ -77,7 +79,7 @@ const SentenzaDetail = () => {
         <div className="mb-8">
           <h2 className="text-lg font-medium text-foreground mb-3">Commento</h2>
           <div
-            className="prose prose-sm max-w-none text-foreground leading-relaxed"
+            className="prose max-w-none text-foreground leading-relaxed"
             dangerouslySetInnerHTML={{ __html: sentence.comment }}
           />
         </div>
@@ -99,6 +101,7 @@ const SentenzaDetail = () => {
             </div>
           </div>
         )}
+        <ReadingLinks entry={sentence} />
       </div>
     </div>
   );

@@ -1,44 +1,38 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { measurementEnabled, preference, remember, startMeasurement } from "@/lib/consent";
 
-const CONSENT_KEY = "cookie_consent";
-
-const CookieBanner = () => {
+export default function CookieBanner() {
   const [visible, setVisible] = useState(false);
-
   useEffect(() => {
-    const consent = localStorage.getItem(CONSENT_KEY);
-    if (!consent) {
-      const timer = setTimeout(() => setVisible(true), 800);
-      return () => clearTimeout(timer);
-    }
+    setVisible(!preference());
+    startMeasurement();
+    const reopen = () => setVisible(true);
+    window.addEventListener("cookie-settings", reopen);
+    return () => window.removeEventListener("cookie-settings", reopen);
   }, []);
 
-  const accept = () => {
-    localStorage.setItem(CONSENT_KEY, "accepted");
+  function choose(choice: "accepted" | "rejected") {
+    remember(choice);
     setVisible(false);
-  };
-
-  const reject = () => {
-    localStorage.setItem(CONSENT_KEY, "rejected");
-    setVisible(false);
-  };
+    if (choice === "rejected" && document.getElementById("studio-gtm")) window.location.reload();
+    else startMeasurement();
+  }
 
   if (!visible) return null;
-
   return (
     <aside className="cookie-bar" aria-label="Consenso cookie">
       <p>
-        Questo sito utilizza solo cookie tecnici necessari al funzionamento. Non utilizziamo cookie di profilazione o marketing.
+        {measurementEnabled
+          ? "Usiamo cookie tecnici e, con il tuo consenso, Google Tag Manager per misurare le richieste di consulenza."
+          : "Usiamo solo cookie tecnici necessari al sito."}
         {" "}<Link to="/cookie-policy">Cookie Policy</Link> e <Link to="/privacy-policy">Privacy Policy</Link>.
       </p>
       <div>
-        <Button size="sm" onClick={accept}>Accetta</Button>
-        <Button variant="outline" size="sm" onClick={reject}>Solo necessari</Button>
+        {measurementEnabled && <Button size="sm" onClick={() => choose("accepted")}>Accetta</Button>}
+        <Button size="sm" onClick={() => choose("rejected")}>Solo necessari</Button>
       </div>
     </aside>
   );
-};
-
-export default CookieBanner;
+}

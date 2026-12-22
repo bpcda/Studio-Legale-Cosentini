@@ -1,4 +1,6 @@
 {
   "/pubblicazioni": "/articoli",
-  "/category/uncategorized": "/articoli"
+  "/category/uncategorized": "/articoli",
+  "/privacy": "/privacy-policy",
+  "/cookie": "/cookie-policy"
 }

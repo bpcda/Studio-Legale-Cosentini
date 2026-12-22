@@ -7,6 +7,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/useAuth";
 import CookieBanner from "@/components/CookieBanner";
 import SiteLayout from "./components/SiteLayout";
+import { professionalPaths, showProfiles } from "./lib/pages";
+import Professional from "./pages/Professional";
 import Index from "./pages/Index.tsx";
 import Consulenza from "./pages/Consulenza.tsx";
 import Login from "./pages/Login.tsx";
@@ -38,6 +40,10 @@ const App = ({ path, data }: { path: string; data?: unknown }) => {
           <Routes>
             <Route element={<SiteLayout />}>
               <Route path="/" element={<Index />} />
+              <Route path="/contatti" element={<Consulenza contacts />} />
+              {showProfiles && professionalPaths.map(path =>
+                <Route key={path} path={path} element={<Professional path={path} />} />
+              )}
               <Route path="/consulenza" element={<Consulenza />} />
               <Route path="/lo-studio" element={<LoStudio />} />
               <Route path="/sentenze-commentate" element={<SentenzeCommentate />} />

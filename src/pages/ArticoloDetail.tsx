@@ -1,3 +1,4 @@
+import ReadingLinks from "@/components/ReadingLinks";
 import Byline from "@/components/Byline";
 import type { Article } from "@/lib/editorial";
 import { Link } from "react-router-dom";
@@ -58,6 +59,7 @@ const ArticoloDetail = () => {
                 day: "2-digit", month: "long", year: "numeric",
               })}
             </div>
+            <span>{article.minutes} min di lettura</span>
             <Byline name={article.author_name} />
           </div>
 
@@ -71,9 +73,10 @@ const ArticoloDetail = () => {
         </div>
 
         <div
-          className="prose prose-sm max-w-none text-foreground leading-relaxed"
+          className="prose max-w-none text-foreground leading-relaxed"
           dangerouslySetInnerHTML={{ __html: article.content || "" }}
         />
+        <ReadingLinks entry={article} />
       </div>
     </div>
   );

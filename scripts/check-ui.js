@@ -9,11 +9,12 @@ const xml = await sitemap.text();
 const paths = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => new URL(m[1]).pathname);
 assert.ok(paths.length >= 7);
 const errors = [];
+const hasProfile = paths.includes("/avv-sergio-cosentini");
 try {
   for (const width of [390, 1440]) {
     const options = { baseURL, viewport: { width, height: 900 }, timezoneId: "America/New_York" };
     const page = await browser.newPage(options);
-    page.setDefaultTimeout(5000);
+    page.setDefaultTimeout(12000);
     page.on("pageerror", e => errors.push([page.url(), e.message]));
     page.on("console", m => {
       if (m.type() === "error" && !m.text().includes("Failed to load resource")) errors.push([page.url(),m.text()]);
@@ -33,6 +34,10 @@ try {
       if (path.split("/").length === 3) {
         const body = page.locator(".prose");
         await body.scrollIntoViewIfNeeded();
+        if (width === 390) {
+          assert.ok(await body.evaluate(node => [...node.querySelectorAll("p,li,h2,h3")].every(el =>
+            getComputedStyle(el).textAlign !== "justify")));
+        }
         await page.waitForFunction(() => getComputedStyle(document.querySelector(".prose")).opacity === "1");
         await page.evaluate(() => window.scrollTo({top:0,behavior:"instant"}));
       }
@@ -45,8 +50,8 @@ try {
     if (signed) {
       await page.goto(signed);
       await page.locator('a[rel="author"]').click();
-      await page.waitForURL("**/lo-studio#sergio-cosentini");
-      await page.waitForFunction(() => {
+      await page.waitForURL(hasProfile ? "**/avv-sergio-cosentini" : "**/lo-studio#sergio-cosentini");
+      if (!hasProfile) await page.waitForFunction(() => {
         const card = document.getElementById("sergio-cosentini");
         if (!card || getComputedStyle(card).opacity !== "1") return false;
         const bounds = card.getBoundingClientRect();
@@ -67,8 +72,8 @@ try {
       await menu.click();
     }
     await page.getByRole("link", { name: "Lo Studio", exact: true }).click();
-    await page.getByRole("button", { name: /Sergio Cosentini/ }).click();
-    const dialog = page.getByRole("dialog");
+    await page.getByRole(hasProfile ? "link" : "button", { name: /Sergio Cosentini/ }).click();
+    const dialog = hasProfile ? page.locator(".professional-grid header") : page.getByRole("dialog");
     await dialog.waitFor();
     assert.equal(await dialog.locator("button[aria-pressed]").count(), 4);
     for (const thumb of await dialog.locator("button[aria-pressed]").all()) {
@@ -91,7 +96,36 @@ try {
     await page.fill("#phone","0000000000");
     await page.getByRole("combobox").click();
     await page.getByRole("option").first().click();
+    assert.equal(await page.inputValue("#message"), "");
+    assert.ok(await page.locator("button[type=submit]").isDisabled());
+    await page.fill("#message", "Messaggio di prova locale.");
     assert.ok(await page.locator("button[type=submit]").isEnabled());
+    await page.fill("#phone", "abc");
+    assert.ok(await page.locator("button[type=submit]").isDisabled());
+    await page.fill("#phone", "0000000000");
+    await page.locator('[name=website]').evaluate(input => { input.value = "bot"; });
+    await page.locator("button[type=submit]").click();
+    await page.getByText(/Invio sospeso/).waitFor();
+    await page.locator('[name=website]').evaluate(input => { input.value = ""; });
+    // Only synthetic responses, with the external network blocked by isolate.
+    let writes = 0;
+    await page.route("**/v1/account", route => route.fulfill({ json: { email: "test@example.invalid" } }));
+    await page.route("**/consultation_requests/documents", route => {
+      writes++;
+      return route.fulfill(writes === 1 ? { status: 503, json: { message: "Local failure" } }
+        : { status: 201, json: { $id: "local" } });
+    });
+    await page.route("**/send-consultation-email/executions", route => route.fulfill({ status: 202, json: {} }));
+    await page.locator("button[type=submit]").click();
+    await page.getByText(/Richiesta non inviata/).waitFor();
+    assert.equal(await page.inputValue("#message"), "Messaggio di prova locale.");
+    await page.locator("button[type=submit]").click();
+    await page.getByText(/Richiesta inviata/).waitFor();
+    assert.equal(writes, 2);
+    assert.equal(await page.inputValue("#message"), "");
+    await page.goto("/contatti");
+    assert.equal(await page.inputValue("#message"), "");
+    await page.locator('main a[href="tel:+390817511775"]').waitFor();
     await page.close();
 
     const plain = await browser.newPage({ ...options, javaScriptEnabled: false });

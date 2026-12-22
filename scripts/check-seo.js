@@ -1,5 +1,6 @@
 import { strict as assert } from "node:assert";
 import { readFileSync } from "node:fs";
+import { review, professionalPaths, profile as profilePath, procurement, compliance } from "../dist-ssr/entry-server.js";
 import { JSDOM } from "jsdom";
 
 const origin = "https://www.cosentini.it";
@@ -11,7 +12,7 @@ async function get(path, status = 200, host = "www.cosentini.it", proto = "https
       let body = "";
       res.setEncoding("utf8").on("data", chunk => body += chunk).on("end", () => {
         if (res.statusCode !== status) return reject(Error(path + " expected " + status + " got " + res.statusCode));
-        resolve({ body, location: res.headers.location });
+        resolve({ body, robots: res.headers["x-robots-tag"], location: res.headers.location });
       });
     }).on("error", reject).end();
   });
@@ -24,13 +25,14 @@ const paths = [...xml.window.document.querySelectorAll("loc")].map(loc => {
   return url.pathname;
 });
 const slugs = JSON.parse(readFileSync("seo/slugs.json", "utf8"));
-const expected = ["/","/lo-studio","/articoli","/sentenze-commentate","/privacy-policy","/cookie-policy","/consulenza"];
+const expected = ["/","/lo-studio","/articoli","/sentenze-commentate","/privacy-policy","/cookie-policy","/consulenza","/contatti", ...professionalPaths];
 assert.equal(paths.length, new Set(paths).size);
 for (const path of expected) assert.ok(paths.includes(path));
 for (const path of paths) assert.ok(expected.includes(path) || /^\/(articoli|sentenze-commentate)\/[a-z0-9-]+$/.test(path));
 const titles = new Set(), descriptions = new Set(), links = new Set();
 for (const path of paths) {
-  const { body } = await get(path);
+  const { body, robots } = await get(path);
+  assert.equal(robots, review ? "noindex, nofollow" : undefined, path);
   const doc = new JSDOM(body).window.document;
   function one(selector) {
     const els = doc.querySelectorAll(selector);
@@ -55,7 +57,7 @@ for (const path of paths) {
     assert.equal(ld.address.streetAddress, "Via Nuova del Campo 14", path);
     assert.equal(ld.telephone, "+390817511775", path);
   }
-  if (["/", "/lo-studio", "/consulenza", "/privacy-policy"].includes(path)) {
+  if (["/", "/lo-studio", "/consulenza", "/contatti", "/privacy-policy"].includes(path)) {
     assert.doesNotMatch(title + " " + desc, /\bRoma\b/i, path);
     assert.equal(doc.querySelector('a[href="tel:+390698357515"]'), null, path);
   }
@@ -64,7 +66,17 @@ for (const path of paths) {
     assert.match(one("#root").textContent, /solo su appuntamento/, path);
   }
   if (path === "/") assert.doesNotMatch(one("h1").parentElement.textContent, /1998|due sedi|venticinque anni/i);
-  const profile = "/lo-studio#sergio-cosentini";
+  const profile = professionalPaths.length ? profilePath : "/lo-studio#sergio-cosentini";
+  for (const policy of ["privacy", "cookie"]) one(`footer a[href="/${policy}-policy"]`);
+  assert.match(one(".foot-legal p").textContent, /^© \d{4} Studio Legale Cosentini/);
+  if (professionalPaths.includes(path)) {
+    const [entity, trail] = ld["@graph"];
+    assert.equal(entity["@type"], path === profile ? "Person" : "Service");
+    assert.equal(entity.url, origin + path);
+    assert.equal(trail["@type"], "BreadcrumbList");
+    assert.equal(trail.itemListElement.at(-1).item, entity.url);
+    assert.equal(!!doc.querySelector(".draft-note"), review);
+  }
   if (path === "/lo-studio") {
     const card = one("#sergio-cosentini");
     const person = ld.member.find(p => p["@id"] === origin + profile);
@@ -77,6 +89,9 @@ for (const path of paths) {
     assert.equal(ld["@type"], "Article");
     assert.equal(ld.url, origin + path);
     assert.equal(ld.headline, heading);
+    assert.match(one(".reading").textContent, /\d+ min di lettura/);
+    assert.ok(one(".prose").textContent.trim().length);
+    one('.more-links a[href="/consulenza"]');
     assert.ok(Date.parse(ld.datePublished));
     if (ld.author) assert.ok(doc.body.textContent.includes(ld.author.name));
     if (["Avv. Sergio Cosentini", "Sergio Cosentini"].includes(ld.author?.name)) {
@@ -98,7 +113,11 @@ for (const path of paths) {
 assert.deepEqual([...links].sort(), paths.sort());
 const robots = (await get("/robots.txt")).body;
 assert.ok(robots.includes("Sitemap: " + origin + "/sitemap.xml") && !/disallow:\s*\//i.test(robots));
+if (!professionalPaths.length) {
+  for (const path of [profilePath, procurement, compliance]) await get(path, 404);
+}
 const rules = new Map(Object.entries(JSON.parse(readFileSync("seo/wordpress.json","utf8"))));
+if (professionalPaths.length) rules.set("/avvocato-sergio-cosentini", profilePath);
 for (const [section, registry] of Object.entries(slugs)) {
   for (const [id, slug] of Object.entries(registry)) {
     const target = "/" + section + "/" + slug;

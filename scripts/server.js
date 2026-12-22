@@ -4,7 +4,7 @@ import { extname } from "node:path";
 import { pathToFileURL } from "node:url";
 import { gzip } from "node:zlib";
 import { promisify } from "node:util";
-import { publicConfig } from "../dist-ssr/entry-server.js";
+import { publicConfig, review, professionalPaths, profile, compliance, procurement } from "../dist-ssr/entry-server.js";
 import { createContent } from "./content.js";
 import { html, staticPaths } from "./html.js";
 
@@ -44,6 +44,7 @@ export function site(config = publicConfig) {
   const load = createContent(config);
   return createServer(async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
+    if (review) res.setHeader("X-Robots-Tag", "noindex, nofollow");
     res.setHeader("X-Content-Type-Options", "nosniff");
     async function send(body, type = "text/html", status = 200) {
       res.statusCode = status;
@@ -84,6 +85,29 @@ export function site(config = publicConfig) {
       let path = json ? raw.slice(5, -5) : raw.replace(/\/$|\.html$/, "");
       if (json && path === "/home") path = "/";
       if (!json && (!path || path === "/index")) path = "/";
+      if (!json && professionalPaths.length && path === "/avvocato-sergio-cosentini") return redirect(profile);
+      if (professionalPaths.includes(path)) {
+        if (upgrade || (!json && raw !== path)) return redirect(path);
+        // Keep links current even after withdrawals. Static HTML is the outage fallback.
+        let readings = [];
+        try {
+          const { pages } = await load("articoli");
+          readings = pages.get("/articoli").filter(item => {
+            if (!item.slug) return false;
+            if (path === profile) return /^(avv\.\s+)?sergio cosentini$/i.test(item.author_name?.trim());
+            const terms = [item.title, ...(item.tags || [])].join(" ");
+            return path === compliance ? /\b(231|OdV)\b/i.test(terms)
+              : path === procurement && /appalti|gara pubblica|\bTAR\b|Consiglio di Stato/i.test(terms);
+          }).slice(0, 3).map(item => ({ title: item.title, path: "/articoli/" + item.slug }));
+        } catch {
+          if (!json) return await send(files.get(path));
+        }
+        if (json) {
+          res.setHeader("X-Robots-Tag", "noindex");
+          return await send(JSON.stringify(readings), "application/json");
+        }
+        return await send(html(path, readings));
+      }
       if (!json && redirects.has(path)) return redirect(redirects.get(path));
       if (!json && (files.has(path) || privatePaths.includes(path))) {
         if (upgrade || raw !== path) return redirect(path);

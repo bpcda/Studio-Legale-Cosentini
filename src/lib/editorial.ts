@@ -1,3 +1,5 @@
+import { showProfiles, profile } from "./pages";
+
 interface Entry {
   id: string;
   title: string;
@@ -13,7 +15,12 @@ export type ArticleCard = Entry & { excerpt: string | null } & (
   | { external_url?: never; slug: string }
 );
 
-export interface Article extends Entry {
+interface Reading {
+  minutes: number;
+  related: { title: string; path: string }[];
+}
+
+export interface Article extends Entry, Reading {
   slug: string;
   description: string;
   content: string;
@@ -25,7 +32,7 @@ export interface SentenceCard extends Entry {
   pdf_url: string | null;
 }
 
-export interface Sentence extends SentenceCard {
+export interface Sentence extends SentenceCard, Reading {
   description: string;
 }
 
@@ -36,5 +43,6 @@ export function authorAnchor(name: string) {
 
 export function authorPath(name: string) {
   const anchor = authorAnchor(name);
-  return anchor ? `/lo-studio#${anchor}` : undefined;
+  if (!anchor) return undefined;
+  return showProfiles ? profile : `/lo-studio#${anchor}`;
 }

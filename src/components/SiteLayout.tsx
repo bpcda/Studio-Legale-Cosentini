@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from "react-router-dom";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { officeLocation, officeVisits } from "@/lib/office";
+import { measurementEnabled } from "@/lib/consent";
 import emblem from "@/assets/sc.svg";
 import LegalRankBadge from "./LegalRankBadge";
 
@@ -40,7 +41,7 @@ function Navigation() {
         <a href="/#servizi">Competenze</a>
         <NavLink to="/articoli">Articoli</NavLink>
         <NavLink to="/sentenze-commentate">Sentenze</NavLink>
-        <a href="/#contatti">Contatti</a>
+        <NavLink to="/contatti">Contatti</NavLink>
         <NavLink to="/consulenza" className="consult-link">Consulenza <ArrowUpRight aria-hidden /></NavLink>
       </div>
     </nav>
@@ -78,10 +79,13 @@ export default function SiteLayout() {
             </div>
           </div>
           <div className="foot-legal">
-            <p>© {new Date().getFullYear()} Studio Legale Cosentini. Tutti i diritti riservati.</p>
-            {pathname === "/" && <LegalRankBadge />}
-            <Link to="/privacy-policy">Privacy Policy</Link>
-            <Link to="/cookie-policy">Cookie Policy</Link>
+            <p>{"© " + new Date().getFullYear() + " Studio Legale Cosentini. Tutti i diritti riservati."}</p>
+            {pathname === "/" && <LegalRankBadge style="compact" className="rank" />}
+            <div className="policy-links">
+              <Link to="/privacy-policy">Privacy Policy</Link>
+              <Link to="/cookie-policy">Cookie Policy</Link>
+              {measurementEnabled && <button type="button" onClick={() => window.dispatchEvent(new Event("cookie-settings"))}>Preferenze cookie</button>}
+            </div>
           </div>
         </div>
       </footer>

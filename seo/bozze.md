@@ -1,12 +1,12 @@
 # DA APPROVARE dall’avv. Sergio Cosentini
 
-Documento editoriale fuori produzione. URL proposti senza slash finale come nel router. Nessuna di queste pagine va inclusa nei menu, nelle sitemap o nei dati strutturati prima della validazione del testo e delle informazioni professionali. Le FAQ restano vuote finché non ci sono domande e risposte approvate e visibili nella pagina.
+Documento editoriale fuori produzione. URL proposti senza slash finale come nel router. Nessuna di queste pagine va inclusa nei menu, nelle sitemap o nei dati strutturati di produzione prima della validazione del testo e delle informazioni professionali. Le FAQ restano vuote finché non ci sono domande e risposte approvate e visibili nella pagina.
 
-Per tutte le schede, usare come H1 il titolo indicato e come title lo stesso testo seguito da “ | Studio Legale Cosentini”. Breadcrumb visibile con link Home → Lo Studio → H1 per il profilo e Home → Aree di competenza (/#servizi) → H1 per i servizi. Concludere con “Richiedi una consulenza” verso /consulenza e con i recapiti già pubblicati in /#contatti. Collegare ogni servizio alla relativa scheda in home e al profilo. Tenere un solo testo per servizio, senza varianti geografiche.
+Per tutte le schede, usare come H1 il titolo indicato e come title lo stesso testo seguito da “ | Studio Legale Cosentini”. Breadcrumb visibile con link Home → Lo Studio → H1 per il profilo e Home → Aree di competenza (/#servizi) → H1 per i servizi. Concludere con “Richiedi una consulenza” verso /consulenza e con i recapiti già pubblicati in /contatti. Collegare ogni servizio alla relativa scheda in home e al profilo. Tenere un solo testo per servizio, senza varianti geografiche.
 
 ## Avvocato Sergio Cosentini
 
-- Percorso previsto `/avvocato-sergio-cosentini`.
+- Percorso previsto `/avv-sergio-cosentini`.
 - Meta proposta “Profilo dell’avvocato Sergio Cosentini, aree di attività, articoli e commenti alle sentenze pubblicati sul sito dello Studio Legale Cosentini.”
 - Partire dalla scheda del team in /lo-studio. Chiedere conferma di titoli, iscrizione, abilitazioni, foto, incarichi pubblicabili, date e fonti. Separare attività in corso e trascorse.
 - Collegare la firma di ogni articolo e commento effettivamente attribuito a Sergio. Mostrare contributi selezionati con collegamenti agli originali e ai due servizi prioritari.
@@ -42,3 +42,9 @@ Per tutte le schede, usare come H1 il titolo indicato e come title lo stesso tes
 - Percorso previsto `/custodia-amministrazione-giudiziaria`.
 - Meta proposta “Custodia e amministrazione giudiziaria. Ambiti di attività, pubblicazioni e recapiti dello Studio Legale Cosentini.”
 - Validare requisiti, ambiti e riservatezza. Collegare solo commenti pertinenti dopo revisione, verificando in particolare se il testo sul sequestro preventivo affronta la gestione dei beni.
+
+## Diritto civile
+
+- Percorso proposto `/diritto-civile`. Conservare la sintesi in homepage finché lo Studio non seleziona le attività da approfondire fra proprietà, condominio e contratti.
+- Meta proposta “Diritto civile, proprietà e condominio. Le attività dello Studio Legale Cosentini e i contatti per il primo colloquio.”
+- Chiedere a Sergio esempi di questioni trattate, documenti utili e limiti del servizio prima di redigere la pagina. Aggiungere solo collegamenti a contributi pertinenti verificati.

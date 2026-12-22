@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { render } from "../dist-ssr/entry-server.js";
 
 export const template = readFileSync("dist/index.html", "utf8");
-export const staticPaths = ["/consulenza", "/privacy-policy", "/cookie-policy"];
+export { staticPaths } from "../dist-ssr/entry-server.js";
 
 export function html(path, data) {
   const { head, markup } = render(path, data);

@@ -3,7 +3,7 @@ import { authorPath } from "@/lib/editorial";
 import { Helmet } from "react-helmet-async";
 
 const SITE_NAME = "Studio Legale Cosentini";
-const BASE_URL = "https://www.cosentini.it";
+export const BASE_URL = "https://www.cosentini.it";
 const DEFAULT_DESCRIPTION =
   "Studio Legale Cosentini a Napoli. Consulenza sui Modelli 231 e assistenza in diritto amministrativo e civile, recupero crediti, trust e wealth management.";
 
@@ -17,7 +17,8 @@ interface SEOProps {
   title?: string;
   description?: string;
   path?: string;
-  type?: "website" | "article";
+  type?: "website" | "article" | "profile";
+  image?: string;
   articleDate?: string;
   articleModified?: string;
   people?: { name: string; jobTitle?: string; image?: string }[];
@@ -31,6 +32,7 @@ const SEO = ({
   description = DEFAULT_DESCRIPTION,
   path = "/",
   type = "website",
+  image,
   articleDate,
   articleAuthor,
   articleModified,
@@ -50,15 +52,13 @@ const SEO = ({
     member: people?.map(person => personSchema({
       ...person, image: person.image ? new URL(person.image, BASE_URL).href : undefined,
     })),
-    areaServed: { "@type": "Country", name: "Italia" },
     address: {
       "@type": "PostalAddress",
       ...officeAddress,
     },
     telephone: "+390817511775",
     email: "avvocato@cosentini.it",
-    knowsLanguage: ["it", "en"],
-    slogan: "Rem tene verba sequentur",
+    slogan: "Rem tene, verba sequentur",
     serviceType: [
       "Modelli organizzativi 231",
       "Diritto Civile",
@@ -103,6 +103,8 @@ const SEO = ({
       <meta property="og:site_name" content={SITE_NAME} />
       <meta property="og:locale" content="it_IT" />
 
+      {image && <meta property="og:image" content={new URL(image, BASE_URL).href} />}
+      {image && <meta name="twitter:image" content={new URL(image, BASE_URL).href} />}
       {/* Twitter */}
       <meta name="twitter:card" content="summary" />
       <meta name="twitter:title" content={fullTitle} />

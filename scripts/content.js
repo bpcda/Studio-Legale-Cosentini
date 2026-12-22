@@ -21,6 +21,14 @@ export function cleanBody(html) {
     h2.append(...heading.childNodes);
     heading.replaceWith(h2);
   }
+  // Some editor exports use H3 as the top level, right after the page H1.
+  if (!body.querySelector("h2") && body.querySelector("h3")) {
+    for (const heading of body.querySelectorAll("h3,h4,h5,h6")) {
+      const parent = window.document.createElement("h" + (Number(heading.tagName[1]) - 1));
+      parent.append(...heading.childNodes);
+      heading.replaceWith(parent);
+    }
+  }
   for (const node of body.querySelectorAll("[style]")) {
     const styles = window.document.createElement("span").style;
     styles.cssText = node.style.cssText;
@@ -69,9 +77,21 @@ function safeUrl(value) {
   return /^https?:\/\//i.test(value) ? value : null;
 }
 
+// Normalize only the reviewed headlines. Future edits and proper names stay intact.
+const reviewedHeadlines = [
+  "La responsabilità amministrativa ex D.Lgs. 231/2001 nel trasporto merci su strada: profili di rischio, modelli organizzativi e centralità di un OdV competente e proattivo",
+  "Il divieto di riposo settimanale regolare in cabina tra diritto dell’Unione e responsabilità da reato degli enti: profili applicativi in chiave D.Lgs. 231/2001",
+  "Cass. pen., Sez. IV, 25 febbraio 2026, n. 7563: quando il “piccolo contesto” agricolo smaschera il Modello 231 solo cartolare",
+];
+export function headline(title) {
+  return reviewedHeadlines.find(value => value.toLocaleUpperCase("it") === title?.trim()) || title;
+}
+
 function entry(section, doc) {
   const article = section === "articoli";
-  const { $id: id, title, author_name, $createdAt: created_at, $updatedAt: updated_at, tags } = doc;
+  const { $id: id, author_name, $createdAt: created_at, $updatedAt: updated_at } = doc;
+  const title = headline(doc.title);
+  const tags = (doc.tags || []).map(tag => /^dlgs 231(\/01)?$/i.test(tag) ? "D.Lgs. 231/2001" : tag);
   if (!/^[\w.-]+$/.test(id) || !title?.trim()) return null;
   const date = article ? doc.date : created_at;
   if (!Number.isFinite(Date.parse(date))) return null;
@@ -85,12 +105,13 @@ function entry(section, doc) {
     body = cleanBody("<p>" + pdfExtract + "</p>");
   }
   if (!body.text || /lorem\s+ipsum/i.test([title, body.text, doc.excerpt].join(" "))) return null;
-  const slug = slugFor(section, id, title);
+  const slug = slugFor(section, id, doc.title);
   const excerpt = doc.excerpt?.trim() || body.text.split(" ").slice(0, 51).join(" ");
   const card = { ...common, slug, ...(article ? { excerpt } : { comment: excerpt, pdf_url: safeUrl(doc.pdf_url) }) };
   const summary = doc.excerpt?.trim() || body.text;
   const description = summary.length > 155 ? summary.slice(0, 155).replace(/\s+\S*$/, "") + "…" : summary;
-  const detail = { ...card, description, [article ? "content" : "comment"]: body.html };
+  const minutes = Math.max(1, Math.ceil(body.text.split(/\s+/).length / 200));
+  const detail = { ...card, description, minutes, [article ? "content" : "comment"]: body.html };
   return { card, detail };
 }
 
@@ -99,7 +120,12 @@ function prepare(section, docs) {
   if (section === "lo-studio") {
     pages.set("/lo-studio", docs.sort((a,b) => a.display_order - b.display_order)
       .map(({ $id, full_name, role_title, short_description, long_description, email, phone, photo_url }) =>
-        ({ id: $id, full_name, role_title, short_description, long_description, email, phone, photo_url: safeUrl(photo_url) })));
+        ({ id: $id, full_name, role_title, short_description, email, phone, photo_url: safeUrl(photo_url),
+          long_description: !/^(?:avv\.\s+)?sergio\s+cosentini$/i.test(full_name.trim()) ? long_description
+            : long_description?.replace(/\blaureto\b/g, "laureato")
+              .replace(/dlgs\s*231\/0[12]/gi, "D.Lgs. 231/2001")
+              .replace(/membro del Organismo/g, "membro dell’Organismo")
+              .split("\n").map(line => line.trim().replace(/([\p{L}\d)”])$/u, "$1.")).join("\n\n") })));
     return { pages, dates, redirects };
   }
   const cards = [];
@@ -119,6 +145,14 @@ function prepare(section, docs) {
     if (card.id !== card.slug) redirects.set("/" + section + "/" + card.id, path);
   }
   cards.sort((a,b) => Date.parse(b.date) - Date.parse(a.date) || Date.parse(b.created_at) - Date.parse(a.created_at));
+  const local = cards.filter(item => item.slug);
+  for (const [path, detail] of pages) {
+    const tags = new Set(detail.tags);
+    const candidates = local.filter(item => item.id !== detail.id);
+    const shared = item => item.tags.some(tag => tags.has(tag));
+    detail.related = [...candidates.filter(shared), ...candidates.filter(item => !shared(item))]
+      .slice(0, 2).map(item => ({ title: item.title, path: "/" + section + "/" + item.slug }));
+  }
   pages.set("/" + section, cards);
   if (section === "articoli") pages.set("/", cards.slice(0, 6));
   return { pages, dates, redirects };

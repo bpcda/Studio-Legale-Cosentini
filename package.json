@@ -14,7 +14,8 @@
     "test:seo": "node scripts/check-seo.js",
     "test:ui": "node scripts/check-ui.js",
     "start": "node scripts/server.js",
-    "test:publication": "node scripts/check-publication.js"
+    "test:publication": "node scripts/check-publication.js",
+    "build:review": "vite build --mode review && vite build --mode review --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.js"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

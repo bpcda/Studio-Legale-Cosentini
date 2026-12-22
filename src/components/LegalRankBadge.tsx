@@ -20,7 +20,9 @@ const LegalRankBadge = ({
     script.async = true;
     script.setAttribute("data-ficha-id", fichaId);
     script.setAttribute("data-style", style);
-    containerRef.current.appendChild(script);
+    const container = containerRef.current;
+    container.appendChild(script);
+    return () => container.replaceChildren();
   }, [fichaId, style]);
 
   return <div ref={containerRef} className={className} aria-label="Legal Rank" />;

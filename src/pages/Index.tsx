@@ -3,17 +3,22 @@ import { ArrowRight, ArrowUpRight, Plus } from "lucide-react";
 import SEO from "@/components/SEO";
 import PublicationList from "@/components/PublicationList";
 import { usePublicPage } from "@/hooks/usePublicPage";
+import { authorPath } from "@/lib/editorial";
+import { compliance, procurement, showProfiles } from "@/lib/pages";
 import type { ArticleCard } from "@/lib/editorial";
+import portraitSmall from "@/assets/sergio-napoli-1100.webp";
 import portrait from "@/assets/sergio-napoli.webp";
 
 const services = [
   {
-    title: "Modelli 231 e responsabilità sociale d’impresa",
-    description: "Modelli Organizzativi 231/01. Consulenza e assistenza nell'implementazione dei modelli di organizzazione, gestione e controllo.",
+    title: showProfiles ? "Modello 231 e Organismo di Vigilanza" : "Modello 231 e responsabilità sociale d’impresa",
+    path: compliance,
+    description: "Modelli organizzativi ai sensi del D.Lgs. 231/2001. Consulenza e assistenza nell'implementazione dei modelli di organizzazione, gestione e controllo.",
   },
   {
-    title: "Diritto amministrativo",
-    description: "Inadempimento contrattuale, vizio del bene o servizio fornito, ritardo nell'esecuzione delle prestazioni e tutela avanti ai tribunali amministrativi.",
+    title: showProfiles ? "Diritto amministrativo e appalti pubblici" : "Diritto amministrativo",
+    path: procurement,
+    description: showProfiles ? "Assistenza nelle procedure di gara e nel contenzioso davanti ai TAR e al Consiglio di Stato." : "Inadempimento contrattuale, vizio del bene o servizio fornito, ritardo nell'esecuzione delle prestazioni e tutela avanti ai tribunali amministrativi.",
   },
   {
     title: "Diritto civile",
@@ -36,7 +41,7 @@ const services = [
 function AppointmentLink() {
   return (
     <Link to="/consulenza" className="appointment">
-      Richiedi un appuntamento <ArrowUpRight aria-hidden />
+      Richiedi una consulenza <ArrowUpRight aria-hidden />
     </Link>
   );
 }
@@ -48,7 +53,9 @@ export default function Index() {
     <>
       <SEO path="/" />
       <section className="hero" aria-labelledby="name">
-        <img className="portrait" src={portrait} width="1672" height="941" alt="Avv. Sergio Cosentini" loading="eager" />
+        <img className="portrait" src={portrait} srcSet={`${portraitSmall} 1100w, ${portrait} 1672w`}
+          sizes="(max-width: 719px) clamp(800px, 240vw, 1155px), (max-width: 960px) 960px, 100vw"
+          width="1672" height="941" alt="Avv. Sergio Cosentini" loading="eager" />
         <div className="measure">
           <p className="rubric">Napoli</p>
           <h1 id="name">Studio Legale <em>Cosentini</em></h1>
@@ -58,7 +65,7 @@ export default function Index() {
             <Link to="/lo-studio" aria-label="Scopri lo Studio" className="text-link">Lo Studio <ArrowRight aria-hidden /></Link>
           </div>
         </div>
-        <a className="signature" href="/lo-studio#sergio-cosentini">Avv. Sergio Cosentini</a>
+        <a className="signature" href={authorPath("Sergio Cosentini")}>Avv. Sergio Cosentini</a>
       </section>
 
       <section id="servizi" className="practices measure" aria-labelledby="aree">
@@ -69,14 +76,16 @@ export default function Index() {
           <p className="intro">Un’assistenza selettiva, costruita su una conoscenza approfondita di ciascuna materia. Lavoriamo accanto a imprenditori, istituzioni e famiglie con lo stesso rigore con cui un artigiano si dedica al proprio mestiere.</p>
         </div>
         <div>
-          {services.map(({ title, description }, i) => (
+          {services.map(({ title, description, path }, i) => (
             <details key={title}>
               <summary>
                 <span aria-hidden>{String(i + 1).padStart(2, "0")}</span>
                 {title}
                 <Plus aria-hidden />
               </summary>
-              <p>{description}</p>
+              <p>{description}
+                {showProfiles && path && <Link className="text-link" to={path}>Approfondisci <ArrowRight aria-hidden /></Link>}
+              </p>
             </details>
           ))}
         </div>
@@ -88,7 +97,7 @@ export default function Index() {
             <div>
               <p className="rubric">Pubblicazioni</p>
               <h2>Articoli e approfondimenti</h2>
-              <p className="intro">Aggiornamenti e analisi dal mondo del diritto a cura dell’Avv. Sergio Cosentini.</p>
+              <p className="intro">Aggiornamenti e analisi dal mondo del diritto a cura dell’<a className="author-link" href={authorPath("Sergio Cosentini")}>Avv. Sergio Cosentini</a>.</p>
             </div>
             <Link to="/articoli" className="text-link">Tutti gli articoli <ArrowRight aria-hidden /></Link>
           </div>

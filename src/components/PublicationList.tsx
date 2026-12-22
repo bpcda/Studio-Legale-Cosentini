@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { ArrowUpRight, Download, ExternalLink } from "lucide-react";
+import Byline from "./Byline";
 import type { ArticleCard, SentenceCard } from "@/lib/editorial";
 
 const dateFormat = new Intl.DateTimeFormat("it-IT", {
@@ -47,7 +48,7 @@ export default function PublicationList({ entries, loading, failed, section }: P
                   <Link to={link + entry.slug}>{entry.title} <ArrowUpRight aria-hidden /></Link>
                 )}
               </Heading>
-              {!compact && entry.author_name && <p className="writer">di {entry.author_name}</p>}
+              {!compact && entry.author_name && <p className="writer"><Byline name={entry.author_name} /></p>}
               {text && <p>{excerpt(text, compact ? 28 : 50)}</p>}
               {external && <span className="source">Articolo esterno</span>}
               {!compact && !!entry.tags?.length && (
