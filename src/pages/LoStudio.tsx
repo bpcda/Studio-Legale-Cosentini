@@ -7,37 +7,6 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { useState } from "react";
 import { usePublicPage } from "@/hooks/usePublicPage";
 
-import studioSmall from "@/assets/sergio-studio-560.webp";
-import studio from "@/assets/sergio-studio.webp";
-import toga from "@/assets/sergio-toga.webp";
-import profilo from "@/assets/sergio-profilo.webp";
-import ritratto from "@/assets/sergio-ritratto.webp";
-
-const studioSet = `${studioSmall} 560w, ${studio} 1122w`;
-const portraits = [
-  { src: studio, alt: "Sergio Cosentini in toga in biblioteca" },
-  { src: ritratto, alt: "Sergio Cosentini in abito blu" },
-  { src: toga, alt: "Sergio Cosentini in toga di tre quarti" },
-  { src: profilo, alt: "Primo piano di Sergio Cosentini" },
-];
-
-export function Portraits() {
-  const [current, select] = useState(0);
-  return (
-    <div className="mx-auto">
-      <img {...portraits[current]} srcSet={current === 0 ? studioSet : undefined} sizes="320px" width="1122" height="1402" className="portrait-main h-[min(35vh,320px)] w-full object-contain" />
-      <div className="flex justify-center gap-3 my-3">
-        {portraits.map(({ src, alt }, index) => (
-          <button type="button" key={src} aria-label={alt} aria-pressed={current === index}
-            className="aria-pressed:ring-2 ring-offset-2 ring-primary" onClick={() => select(index)}>
-            <img src={src} loading="lazy" alt="" width="44" height="52" className="h-[52px] object-cover object-top" />
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 interface TeamMember {
   id: string;
   full_name: string;
@@ -54,9 +23,7 @@ const LoStudio = () => {
   const [selectedMember, setSelectedMember] = useState<TeamMember | null>(null);
   const { data = [], isLoading, isError } = usePublicPage<TeamMember[]>();
 
-  const members = data.map(member => authorAnchor(member.full_name)
-    ? { ...member, photo_url: studio }
-    : member);
+  const members = data;
 
   return (
     <div className="about page-body measure">
@@ -89,7 +56,7 @@ const LoStudio = () => {
           {members.map(member => (
             <article key={member.id} id={authorAnchor(member.full_name)} className="person">
               {member.photo_url ? (
-                <img src={member.photo_url} srcSet={member.photo_url === studio ? studioSet : undefined} sizes="280px"
+                <img src={member.photo_url}
                   className="object-top" loading="lazy" alt={member.full_name} width="280" height="280" />
               ) : (
                 <span className="initials" aria-hidden>{member.full_name.split(" ").map(n => n[0]).join("")}</span>
@@ -116,7 +83,7 @@ const LoStudio = () => {
           {selectedMember && (
             <>
               <DialogHeader>
-                {authorAnchor(selectedMember.full_name) ? <Portraits /> : selectedMember.photo_url && (
+                {selectedMember.photo_url && (
                   <div className="w-24 h-24 rounded-full overflow-hidden mx-auto mb-4 border-2 border-border">
                     <img
                       src={selectedMember.photo_url}

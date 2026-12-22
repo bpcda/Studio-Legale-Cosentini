@@ -1,3 +1,4 @@
+import { profile } from "@/lib/pages";
 import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "react-router-dom";
@@ -22,10 +23,11 @@ export function usePublicPage<T>() {
   useEffect(() => {
     // Events contain no trusted HTML. Always re-read the server's public view.
     const refresh = () => { void queries.invalidateQueries({ queryKey: ["page", path] }); };
+    const sources = path === profile ? [collection, COLLECTIONS.team_members] : [collection];
     const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(channelName) : null;
-    if (channel) channel.onmessage = event => { if (event.data === collection) refresh(); };
+    if (channel) channel.onmessage = event => { if (sources.includes(event.data)) refresh(); };
     const unsubscribe = isConfigured
-      ? client.subscribe(`databases.${DB_ID}.collections.${collection}.documents`, refresh)
+      ? client.subscribe(sources.map(id => `databases.${DB_ID}.collections.${id}.documents`), refresh)
       : undefined;
     const restore = (event: PageTransitionEvent) => { if (event.persisted) refresh(); };
     window.addEventListener("pageshow", restore);

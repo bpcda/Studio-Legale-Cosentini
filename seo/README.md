@@ -50,18 +50,9 @@ Dopo aggiornamenti al codice controllare /sitemap.xml, /articoli, uno slug, un v
 
 Per Search Console inviare la sitemap www e ispezionare gli URL canonici. La visibilità sul sito è distinta dai tempi di indicizzazione di Google.
 
-## Revisione privata del profilo e delle competenze
+## Profilo e competenze
 
-`src/lib/pages.ts` registra i percorsi statici. La build ordinaria esclude le tre bozze finché `approved` è falso. Per esaminarle in locale, con la configurazione pubblica Appwrite già presente, usare
-
-```sh
-npm run build:review
-HOST=127.0.0.1 PORT=8808 npm start
-```
-
-La build di revisione genera gli stessi percorsi del sito e aggiunge il profilo e i due servizi. L’intero server risponde con `X-Robots-Tag: noindex, nofollow`. Questo header non protegge l’accesso. Tenere la revisione in locale e non inviare la sua sitemap. Il form e la dashboard sono collegati all’ambiente configurato. Per le prove usare gli script automatici che intercettano gli invii.
-
-Solo dopo approvazione dei tre testi da parte di Sergio, aggiornare i testi in `src/pages/Professional.tsx` e in home, impostare `approved` a vero e adeguare il test della firma in `src/test/author.test.ts`. Arrestare il server di revisione, eseguire `npm run build`, riavviare e ripetere tutte le verifiche. La build ordinaria attiva i link, il prerender e la sitemap insieme alle pagine approvate. Il percorso proposto in precedenza, `/avvocato-sergio-cosentini`, riceve un 301 verso il profilo solo quando quest’ultimo è attivo. Gli alias di privacy e cookie sono in `seo/wordpress.json`.
+I tre testi approvati sono attivi nella build ordinaria. Il profilo e la scheda usano la foto da Dashboard → Team, aggiornata senza build insieme ai metadati social. In assenza di foto il profilo mostra solo il testo. La hero rimane indipendente. Per pubblicare usare npm run build. La modalità build:review è riservata alla revisione locale e invia noindex.
 
 Le correzioni tipografiche della scheda e dei tre titoli già noti sono applicate in lettura. Conviene correggere anche gli originali nella dashboard dopo verifica editoriale e scrivere i nuovi titoli in forma normale mantenendo le sigle. Non cambiare gli ID. Per un’importazione da un altro sistema registrare la coppia ID e slug storico nella sezione corretta di `seo/slugs.json`, controllare le collisioni con `npm run test:seo` e aggiornare il codice prima di rinominare i titoli importati.
 

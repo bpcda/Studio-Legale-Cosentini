@@ -90,6 +90,17 @@ try {
   assert.ok(!(await read("/sitemap.xml")).includes(path));
   sentences.push({ ...doc, $id:publicationId("Sentenza prova"), comment:"<p>Commento locale</p>" });
   assert.match(await read("/sentenze-commentate/" + sentences[0].$id), /<p>Commento locale<\/p>/);
+  const member = { $id: "local", full_name: "Avv. Sergio Cosentini" };
+  collections.team_members.push(member);
+  for (const version of [1, 2]) {
+    member.photo_url = "https://example.invalid/photo-" + version + ".jpg";
+    member.$updatedAt = "2026-01-0" + version + "T00:00:00Z";
+    const profile = await read("/avv-sergio-cosentini");
+    assert.ok(profile.includes('src="' + member.photo_url + '"'));
+    assert.ok(profile.includes('property="og:image" content="' + member.photo_url + '"'));
+    assert.ok((await read("/lo-studio")).includes('src="' + member.photo_url + '"'));
+  }
+  console.log("Team photo updated in both pages and social metadata without rebuild");
   offline = true;
   await read("/articoli",503);
   await read("/consulenza");

@@ -141,10 +141,6 @@ const TeamManager = () => {
     if (form.photoFile) {
       const uploaded = await uploadPhoto(form.photoFile);
       if (!uploaded) { setSaving(false); return; }
-      // Cleanup old file
-      if (photo_file_id) {
-        storage.deleteFile(BUCKETS.team_photos, photo_file_id).catch(() => {});
-      }
       photo_url = uploaded.url;
       photo_file_id = uploaded.fileId;
     }
@@ -163,6 +159,9 @@ const TeamManager = () => {
     try {
       if (editingId) {
         await databases.updateDocument(DB_ID, COLLECTIONS.team_members, editingId, payload);
+        if (form.photoFile && existing?.photo_file_id && existing.photo_file_id !== photo_file_id) {
+          storage.deleteFile(BUCKETS.team_photos, existing.photo_file_id).catch(() => {});
+        }
         toast({ title: "Membro aggiornato" });
       } else {
         await databases.createDocument(

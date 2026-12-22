@@ -3,9 +3,6 @@ import { ArrowUpRight } from "lucide-react";
 import SEO, { BASE_URL } from "@/components/SEO";
 import { usePublicPage } from "@/hooks/usePublicPage";
 import { profile, procurement, compliance, review } from "@/lib/pages";
-import studio from "@/assets/sergio-studio.webp";
-import { Portraits } from "./LoStudio";
-
 const pages = {
   [profile]: {
     heading: "Avv. Sergio Cosentini",
@@ -43,18 +40,19 @@ const pages = {
 export default function Professional({ path }: { path: string }) {
   const { heading, description, intro, sections } = pages[path];
   const person = path === profile;
-  const { data: readings } = usePublicPage<{ path: string; title: string }[]>();
+  const { data } = usePublicPage<{ photo?: string; readings: { path: string; title: string }[] }>();
+  const { photo, readings } = data ?? {};
   const url = BASE_URL + path;
   const parent = person ? { title: "Lo Studio", path: "/lo-studio" } : { title: "Competenze", path: "/#servizi" };
   const trail = [{ title: "Home", path: "/" }, parent, { title: heading, path }];
   const firm = { "@type": "LegalService", name: "Studio Legale Cosentini", url: BASE_URL + "/" };
   const entity = person
-    ? { "@type": "Person", name: "Sergio Cosentini", jobTitle: "Avvocato", worksFor: firm, image: new URL(studio, BASE_URL).href }
+    ? { "@type": "Person", name: "Sergio Cosentini", jobTitle: "Avvocato", worksFor: firm, image: photo }
     : { "@type": "Service", name: heading, provider: firm };
   return (
     <article className="professional measure page-body">
       <SEO title={heading} path={path} description={description} type={person ? "profile" : "website"}
-        image={person ? studio : undefined}
+        image={photo}
         jsonLd={{
           "@context": "https://schema.org",
           "@graph": [
@@ -71,7 +69,8 @@ export default function Professional({ path }: { path: string }) {
       {review && <p className="draft-note">Bozza · Da approvare da Sergio Cosentini</p>}
       <div className="professional-grid">
         <header>
-          {person && <Portraits />}
+          {person && photo && <img className="portrait-main mx-auto mb-6 w-full object-contain"
+            src={photo} alt="Avv. Sergio Cosentini" />}
           <h1>{heading}</h1>
           <Link to="/consulenza" className="text-link">Richiedi una consulenza <ArrowUpRight aria-hidden /></Link>
         </header>

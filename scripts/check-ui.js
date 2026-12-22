@@ -72,16 +72,10 @@ try {
       await menu.click();
     }
     await page.getByRole("link", { name: "Lo Studio", exact: true }).click();
-    await page.getByRole(hasProfile ? "link" : "button", { name: /Sergio Cosentini/ }).click();
-    const dialog = hasProfile ? page.locator(".professional-grid header") : page.getByRole("dialog");
-    await dialog.waitFor();
-    assert.equal(await dialog.locator("button[aria-pressed]").count(), 4);
-    for (const thumb of await dialog.locator("button[aria-pressed]").all()) {
-      await thumb.click();
-      await dialog.locator("img[alt]:not([alt=''])").evaluate(img => img.decode());
-      assert.equal(await thumb.getAttribute("aria-pressed"), "true");
-    }
-    await page.keyboard.press("Escape");
+    const photo = await page.locator("#sergio-cosentini img").first().getAttribute("src").catch(() => null);
+    await page.getByRole("link", { name: /Profilo di Sergio Cosentini/ }).click();
+    await page.locator(".professional-grid header").waitFor();
+    if (photo) assert.equal(await page.locator(".portrait-main").getAttribute("src"), photo);
     for (const section of ["articoli", "sentenze-commentate"]) {
       await page.goto("/" + section);
       await page.locator('a[href^="/' + section + '/"]').first().click();

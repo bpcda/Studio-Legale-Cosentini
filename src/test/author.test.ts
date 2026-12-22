@@ -1,9 +1,9 @@
 import { expect, it } from "vitest";
 import { authorPath } from "@/lib/editorial";
 
-it("links Sergio's full bylines to the existing team card", () => {
+it("links Sergio's full bylines to the approved profile", () => {
   for (const name of ["Avv. Sergio Cosentini", " Sergio Cosentini ", "SERGIO COSENTINI"]) {
-    expect(authorPath(name)).toBe("/lo-studio#sergio-cosentini");
+    expect(authorPath(name)).toBe("/avv-sergio-cosentini");
   }
 });
 

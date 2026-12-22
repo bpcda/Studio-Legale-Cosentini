@@ -1,6 +1,6 @@
 // One registry for the router, static HTML, sitemap and internal links.
 // Only change after editorial and professional approval of all three texts.
-const approved = false;
+const approved = true;
 export const review = import.meta.env.MODE === "review";
 export const showProfiles = approved || review;
 export const profile = "/avv-sergio-cosentini";

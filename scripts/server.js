@@ -89,6 +89,7 @@ export function site(config = publicConfig) {
       if (professionalPaths.includes(path)) {
         if (upgrade || (!json && raw !== path)) return redirect(path);
         // Keep links current even after withdrawals. Static HTML is the outage fallback.
+        const team = path === profile ? load("lo-studio").catch(() => null) : null;
         let readings = [];
         try {
           const { pages } = await load("articoli");
@@ -100,13 +101,16 @@ export function site(config = publicConfig) {
               : path === procurement && /appalti|gara pubblica|\bTAR\b|Consiglio di Stato/i.test(terms);
           }).slice(0, 3).map(item => ({ title: item.title, path: "/articoli/" + item.slug }));
         } catch {
-          if (!json) return await send(files.get(path));
+          // Keep the approved content available during an editorial outage.
         }
+        const members = (await team)?.pages.get("/lo-studio");
+        const photo = members?.find(m => /^(?:avv\.\s+)?sergio\s+cosentini$/i.test(m.full_name.trim()))?.photo_url || undefined;
+        const data = { readings, photo };
         if (json) {
           res.setHeader("X-Robots-Tag", "noindex");
-          return await send(JSON.stringify(readings), "application/json");
+          return await send(JSON.stringify(data), "application/json");
         }
-        return await send(html(path, readings));
+        return await send(html(path, data));
       }
       if (!json && redirects.has(path)) return redirect(redirects.get(path));
       if (!json && (files.has(path) || privatePaths.includes(path))) {
