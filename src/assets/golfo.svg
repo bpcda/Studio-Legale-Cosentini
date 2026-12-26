@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210" fill="none" stroke="#cfb88c" stroke-width=".92" stroke-linecap="round" stroke-linejoin="round">
+ <defs>
+  <pattern id="rock" width="6" height="8" patternUnits="userSpaceOnUse"><path d="M0 8 6 0" opacity=".28"/></pattern>
+  <path id="boat" d="M0 0h24l-5 3H4ZM12-30V-3H1Q8-13 12-30ZM15-23 23-3H15Z" />
+  <g id="town"><path d="M0 0v-7h4v-3h4V0m0-7h6v-8h8V0m0-8h6v-3h6V0m0-6h8v6M2-4h3m12-7h2m-2 4h2m-2 4h2m9-4v2m3-2v2"/></g>
+ </defs>
+ <g opacity=".8">
+  <path d="M-1 116q34-4 52-13l18-4 18-6 15-7 9-2 14-9 5-1 11-9 6-1 12-10 5 1 4-2 9 2 6-1 9 7 11 5 10 7 9 2 6 4 9-4 6 1 5 4 9 2 16 9 20 7 31 7"/>
+  <path d="M163 57q-20 23-75 43l-29 9m105-48-7 11-22 16-23 11m57-37-15 19-17 11m21-6 14-19m8-9 9 12 23 14 29 13m-53-21 6 9 17 10m-37-22-9 17m68-10 23 12 36 11M183 79l-2 11M121 84 78 102m138-24 13 8"/>
+  <path d="M41 117Q146 93 178 55L210 88 274 113Z" fill="url(#rock)" stroke="none"/>
+  <path d="M0 121Q89 112 139 110T320 112M85 117h117m11 1h80M135 124h152"/>
+  <g opacity=".6"><use href="#town" transform="translate(202 111) scale(.57)"/><use href="#town" transform="translate(227 111) scale(.63)"/><use href="#town" transform="translate(255 111) scale(.7)"/><use href="#town" transform="translate(285 111) scale(.8)"/></g>
+  <path d="M0 75 13 80 32 91 47 95 64 105 85 109 93 114 113 118 130 127H0" fill="#162137"/>
+  <use href="#town" x="-4" y="106"/><use href="#town" x="40" y="116"/><use href="#town" transform="translate(80 122) scale(.65)"/>
+  <path d="M0 129v-18h12v-6h9v5h5v-6h4v-4h8v8h6v3h5v-3h6v5h7v7h7v-4h12v10h14m-84-5h7m14-15h4m-4 6h4m-4 5h4m-5 5h5m8-3h5m6-2h3M0 130h109M0 134h81"/>
+  <use href="#boat" x="189" y="146"/>
+  <use href="#boat" transform="translate(264 131) scale(.52)"/>
+  <path d="M25 142h81m-40-5h73m26 12h70m-23-8h40m-23-7h71m-23 5h37m-198 9h30m18-17h49M1 151h78m6 0h18m137 2h56m-96 1h6m-15 4h20m-16 5h7m-77-7h39m-132 5h57m177 2h50m-99 6h39m-123-3h38m-124 6h48m-81 9h130m121-5h70m-202 10h110M14 193h67m61 4h44" opacity=".62"/>
+  <path d="M51 53q6-1 9 4 2-6 9-6M74 42q5-1 7 3 2-5 7-5m-6 23q4-1 6 2 1-4 6-4" />
+ </g>
+</svg>

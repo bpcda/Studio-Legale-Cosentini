@@ -101,6 +101,7 @@ try {
   for (const width of [1280,390]) {
     await dashboard.setViewportSize({width,height:940});
     assert(await dashboard.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert(await table.evaluate(el => el.parentElement.scrollWidth <= el.parentElement.clientWidth), "Statistiche troppo larghe a " + width + "px");
     if (process.env.SHOTS) await dashboard.screenshot({path:process.env.SHOTS + "/statistiche-231-" + width + ".png",fullPage:true});
   }
   console.log("Dashboard OK");

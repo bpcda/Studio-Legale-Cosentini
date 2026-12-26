@@ -194,10 +194,10 @@ const ArticleManager = () => {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-sm font-medium text-foreground">Articoli</h2>
+      <div className="manager-bar flex items-center justify-between">
+        <h2 className="text-sm font-medium text-foreground">Elenco articoli</h2>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={fetchArticles} disabled={loading}>
+          <Button variant="outline" size="sm" aria-label="Aggiorna elenco" onClick={fetchArticles} disabled={loading}>
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
           </Button>
           {editingId ? (
@@ -205,7 +205,7 @@ const ArticleManager = () => {
           ) : (
             <Button size="sm" onClick={() => setShowForm(!showForm)} className="gap-1.5">
               <Plus className="h-4 w-4" />
-              Nuovo
+              {showForm ? "Annulla" : "Nuovo articolo"}
             </Button>
           )}
         </div>
@@ -320,10 +320,10 @@ const ArticleManager = () => {
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-1">
-                      <Button variant="ghost" size="sm" onClick={() => startEdit(a)} className="text-muted-foreground hover:text-foreground">
+                      <Button variant="ghost" size="sm" aria-label={`Modifica ${a.title}`} onClick={() => startEdit(a)} className="text-muted-foreground hover:text-foreground">
                         <Pencil className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="sm" onClick={() => deleteArticle(a.id)} className="text-muted-foreground hover:text-destructive">
+                      <Button variant="ghost" size="sm" aria-label={`Elimina ${a.title}`} onClick={() => deleteArticle(a.id)} className="text-muted-foreground hover:text-destructive">
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>

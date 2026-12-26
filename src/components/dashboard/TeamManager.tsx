@@ -122,8 +122,8 @@ const TeamManager = () => {
         [Permission.read(Role.any()), Permission.delete(Role.label("admin"))]
       );
       return { url: getFileUrl(BUCKETS.team_photos, created.$id), fileId: created.$id };
-    } catch (err: any) {
-      toast({ title: "Errore upload foto", description: err?.message, variant: "destructive" });
+    } catch (err) {
+      toast({ title: "Errore upload foto", description: err instanceof Error ? err.message : "Operazione non riuscita.", variant: "destructive" });
       return null;
     }
   };
@@ -176,8 +176,8 @@ const TeamManager = () => {
       }
       resetForm();
       fetchMembers();
-    } catch (err: any) {
-      toast({ title: "Errore", description: err?.message, variant: "destructive" });
+    } catch (err) {
+      toast({ title: "Errore", description: err instanceof Error ? err.message : "Operazione non riuscita.", variant: "destructive" });
     }
     setSaving(false);
   };
@@ -192,8 +192,8 @@ const TeamManager = () => {
       }
       setMembers(prev => prev.filter(m => m.id !== id));
       toast({ title: "Membro rimosso" });
-    } catch (err: any) {
-      toast({ title: "Errore", description: err?.message, variant: "destructive" });
+    } catch (err) {
+      toast({ title: "Errore", description: err instanceof Error ? err.message : "Operazione non riuscita.", variant: "destructive" });
     }
   };
 
@@ -226,10 +226,10 @@ const TeamManager = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="manager-bar flex items-center justify-between">
         <h3 className="text-lg font-semibold text-foreground">Membri dello Studio</h3>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={fetchMembers} disabled={loading}>
+          <Button variant="outline" size="sm" aria-label="Aggiorna elenco" onClick={fetchMembers} disabled={loading}>
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
           </Button>
           <Button size="sm" onClick={() => { if (showForm) resetForm(); else setShowForm(true); }}>
@@ -344,13 +344,13 @@ const TeamManager = () => {
                 </div>
 
                 <div className="flex items-center gap-1 shrink-0">
-                  <Button variant="ghost" size="sm" onClick={() => startEdit(member)}>
+                  <Button variant="ghost" size="sm" aria-label={`Modifica ${member.full_name}`} onClick={() => startEdit(member)}>
                     <Pencil className="h-4 w-4 text-muted-foreground" />
                   </Button>
 
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
-                      <Button variant="ghost" size="sm">
+                      <Button aria-label={`Elimina ${member.full_name}`} variant="ghost" size="sm">
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
                     </AlertDialogTrigger>

@@ -1,6 +1,6 @@
 import { ExecutionMethod } from "appwrite";
 import AssessmentStats from "@/components/dashboard/AssessmentStats";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { databases, functions, isConfigured, Query, DB_ID, COLLECTIONS, FUNCTIONS, normalizeDocs } from "@/lib/appwrite";
@@ -22,14 +22,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { LogOut, RefreshCw, Calendar, Phone, Mail, User, Filter, FileText, MessageSquare, Users, BookOpen, Eye } from "lucide-react";
+import { LogOut, RefreshCw, Calendar, Search, Menu, X, FileText, MessageSquare, Users, BookOpen, ChevronRight, Video, MapPin, ArrowUpRight, ChartColumn, Clock3, CircleCheck, Inbox, SlidersHorizontal, FolderOpen } from "lucide-react";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import logoCosentini from "@/assets/logo-cosentini.png";
+import monogram from "@/assets/sc.svg";
+import "./dashboard.css";
 import SentenceManager from "@/components/dashboard/SentenceManager";
 import ArchiveManager from "@/components/dashboard/ArchiveManager";
 import TeamManager from "@/components/dashboard/TeamManager";
@@ -71,7 +72,23 @@ const statusConfig: Record<string, { label: string; variant: "default" | "second
   rejected: { label: "Rifiutata", variant: "destructive" },
 };
 
+const sections = [
+  { id: "consulenze", title: "Consulenze", icon: MessageSquare, group: "Studio" },
+  { id: "assessment", title: "Statistiche 231", icon: ChartColumn },
+  { id: "team", title: "Team", icon: Users },
+  { id: "articoli", title: "Articoli", icon: BookOpen, group: "Contenuti" },
+  { id: "sentenze", title: "Sentenze", icon: FileText },
+  { id: "archive", title: "Attestati e pubblicazioni", icon: FolderOpen },
+];
+
 const Dashboard = () => {
+  const [section, setSection] = useState("consulenze");
+  const [expanded, setExpanded] = useState(false);
+  const menu = useRef<HTMLButtonElement>(null);
+  const [search, setSearch] = useState("");
+  const [issue, setIssue] = useState("");
+  const [totalAvailable, setTotalAvailable] = useState(0);
+  const [lastRefresh, setLastRefresh] = useState<Date>();
   const { user, loading: authLoading, signOut } = useAuth();
   const navigate = useNavigate();
   const [requests, setRequests] = useState<ConsultationRequest[]>([]);
@@ -86,15 +103,18 @@ const Dashboard = () => {
 
   const fetchRequests = async () => {
     if (!isConfigured) return;
+    setIssue("");
     setLoading(true);
     try {
       const res = await databases.listDocuments(DB_ID, COLLECTIONS.consultation_requests, [
         Query.orderDesc("$createdAt"),
         Query.limit(200),
       ]);
+      setTotalAvailable(res.total);
+      setLastRefresh(new Date());
       setRequests(normalizeDocs<ConsultationRequest>(res.documents));
-    } catch (err) {
-      console.error("fetchRequests error:", err);
+    } catch {
+      setIssue("Impossibile aggiornare le richieste. Riprova con Aggiorna.");
     }
     setLoading(false);
   };
@@ -105,6 +125,7 @@ const Dashboard = () => {
 
   const updateStatus = async (id: string, newStatus: string) => {
     if (!isConfigured) return;
+    setIssue("");
     setUpdatingId(id);
     try {
       await databases.updateDocument(DB_ID, COLLECTIONS.consultation_requests, id, { status: newStatus });
@@ -127,15 +148,16 @@ const Dashboard = () => {
           )
           .catch((err) => console.error("Status email error:", err));
       }
-    } catch (err) {
-      console.error("updateStatus error:", err);
+    } catch {
+      setIssue("Stato non aggiornato. Riprova tra poco.");
     }
     setUpdatingId(null);
   };
 
-  const filtered = filterStatus === "all"
-    ? requests
-    : requests.filter((r) => r.status === filterStatus);
+  const query = search.trim().toLocaleLowerCase("it");
+  const filtered = requests.filter(r => (filterStatus === "all" || r.status === filterStatus)
+    && (!query || [r.full_name, r.email, r.phone, serviceLabels[r.service_type] ?? r.service_type]
+      .some(value => value?.toLocaleLowerCase("it").includes(query))));
 
   const counts = {
     total: requests.length,
@@ -154,76 +176,92 @@ const Dashboard = () => {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="desk">
       <SEO
         title="Dashboard"
         description="Area riservata di amministrazione dello Studio Legale Cosentini: gestione richieste di consulenza, articoli, sentenze e team."
         path="/dashboard"
         noindex
       />
-      <header className="border-b border-border bg-card sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <img src={logoCosentini} alt="Logo" className="h-8 object-contain" />
-            <span className="text-sm font-medium text-foreground hidden sm:inline">
-              Dashboard
-            </span>
+      <Tabs value={section} orientation="vertical" className="desk-layout"
+        onValueChange={value => {
+          setSection(value);
+          if (expanded) menu.current?.focus();
+          setExpanded(false);
+          window.scrollTo(0, 0);
+        }}>
+        <aside className="desk-sidebar" data-expanded={expanded} onKeyDown={e => {
+          if (e.key === "Escape") { setExpanded(false); menu.current?.focus(); }
+        }}>
+          <div className="desk-brand">
+            <img src={monogram} alt="" width="62" height="37" />
+            <span>Studio Legale<strong>Cosentini</strong></span>
+            <button type="button" ref={menu} aria-expanded={expanded} aria-controls="desk-menu"
+              aria-label={expanded ? "Chiudi menu" : "Apri menu"} onClick={() => setExpanded(!expanded)}>
+              {expanded ? <X /> : <Menu />}
+            </button>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-muted-foreground hidden sm:inline">{user.email}</span>
-            <Button variant="ghost" size="sm" onClick={() => signOut()}>
-              <LogOut className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-      </header>
-
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
-        <Tabs defaultValue="consulenze" className="space-y-6">
-          <TabsList className="h-auto flex flex-wrap w-fit">
-            <TabsTrigger value="consulenze" className="gap-1.5">
-              <MessageSquare className="h-4 w-4" />
-              Consulenze
-            </TabsTrigger>
-            <TabsTrigger value="sentenze" className="gap-1.5">
-              <FileText className="h-4 w-4" />
-              Sentenze
-            </TabsTrigger>
-            <TabsTrigger value="articoli" className="gap-1.5">
-              <BookOpen className="h-4 w-4" />
-              Articoli
-            </TabsTrigger>
-            <TabsTrigger value="team" className="gap-1.5">
-              <Users className="h-4 w-4" />
-              Team
-            </TabsTrigger>
-            <TabsTrigger value="archive">Attestati e pubblicazioni</TabsTrigger>
-            <TabsTrigger value="assessment">Statistiche 231</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="consulenze" className="space-y-6">
-            <div className="grid grid-cols-3 gap-4">
-              {[
-                { label: "Totali", value: counts.total, color: "text-primary" },
-                { label: "In attesa", value: counts.pending, color: "text-accent" },
-                { label: "Accettate", value: counts.accepted, color: "text-emerald-600" },
-              ].map((stat) => (
-                <div key={stat.label} className="rounded-lg border border-border bg-card p-4">
-                  <p className="text-xs text-muted-foreground">{stat.label}</p>
-                  <p className={`text-2xl font-semibold mt-1 ${stat.color}`}>{stat.value}</p>
-                </div>
-              ))}
+          <div className="desk-menu" id="desk-menu">
+            <TabsList aria-label="Sezioni della dashboard" className="desk-nav">
+              {sections.map(({id,title,icon:Icon,group}) =>
+                <div role="presentation" key={id}>
+                  {group && <div aria-hidden className="desk-group">{group}</div>}
+                  <TabsTrigger value={id} onClick={() => {
+                    if (expanded) { setExpanded(false); menu.current?.focus(); }
+                  }}>
+                    <Icon aria-hidden />{title}
+                    {id === "consulenze" && counts.pending > 0 && <span aria-hidden>{counts.pending}</span>}
+                  </TabsTrigger>
+                </div>)}
+            </TabsList>
+            <div className="desk-gulf" aria-hidden />
+            <div className="desk-user">
+              <div><strong>{user.name || "Account"}</strong><span>{user.email}</span></div>
+              <button onClick={() => signOut()} title="Esci" aria-label="Esci"><LogOut size={18}/></button>
             </div>
+          </div>
+        </aside>
 
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Filter className="h-4 w-4 text-muted-foreground" />
+        <main className="desk-main">
+          <div className="desk-top">
+            <span><Calendar size={16}/> {new Date().toLocaleDateString("it-IT", {weekday:"long", day:"numeric",month:"long",year:"numeric"})}</span>
+            <a href="/" target="_blank" rel="noopener noreferrer">Visita il sito <ArrowUpRight size={17} /></a>
+          </div>
+          <div className="desk-heading">
+            <h1>{sections.find(s => s.id === section)?.title}</h1>
+            {section === "consulenze" &&
+              <Button className="desk-refresh" variant="outline" onClick={fetchRequests} disabled={loading || !!updatingId}>
+                <RefreshCw className={loading ? "animate-spin" : ""} /> Aggiorna
+              </Button>}
+          </div>
+          <TabsContent value="consulenze">
+            <div className="desk-summary">
+              {[
+                { label: "Richieste totali", value: counts.total, id:"all", icon:Inbox },
+                { label: "In attesa", value: counts.pending, id:"pending", icon:Clock3 },
+                { label: "Accettate", value: counts.accepted, id:"accepted", icon:CircleCheck },
+              ].map(({label,value,id,icon:Icon}) =>
+                <button key={id} data-state-key={id} onClick={() => {setFilterStatus(id); setSearch("");}}
+                  aria-pressed={filterStatus === id && !query}>
+                  <i><Icon aria-hidden /></i><span>{label}<strong>{lastRefresh ? value : "—"}</strong></span>
+                </button>)}
+            </div>
+            {totalAvailable > requests.length && <p className="mt-3 text-sm">Conteggi e filtri sulle ultime {requests.length} richieste di {totalAvailable}.</p>}
+            {issue && <p className="mt-4 text-destructive" role="alert">{issue}</p>}
+            <section className="desk-register" aria-label="Elenco richieste">
+              <div className="desk-tools">
+                <h2>Richieste</h2>
+                <label className="desk-search">
+                  <Search aria-hidden size={17} />
+                  <input aria-label="Cerca per nome, recapito o servizio" placeholder="Cerca richieste…" type="search"
+                    value={search} onChange={e => setSearch(e.target.value)} />
+                </label>
                 <Select value={filterStatus} onValueChange={setFilterStatus}>
-                  <SelectTrigger className="w-40 h-9">
-                    <SelectValue />
+                  <SelectTrigger aria-label="Filtra per stato" className="desk-filter">
+                    <SlidersHorizontal aria-hidden size={15}/><SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="all">Tutte</SelectItem>
+                    <SelectItem value="all">Tutti gli stati</SelectItem>
                     <SelectItem value="pending">In attesa</SelectItem>
                     <SelectItem value="accepted">Accettate</SelectItem>
                     <SelectItem value="completed">Completate</SelectItem>
@@ -231,107 +269,73 @@ const Dashboard = () => {
                   </SelectContent>
                 </Select>
               </div>
-              <Button variant="outline" size="sm" onClick={fetchRequests} disabled={loading}>
-                <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
-                <span className="hidden sm:inline ml-1">Aggiorna</span>
-              </Button>
-            </div>
-
-            {loading ? (
-              <div className="flex justify-center py-12">
-                <RefreshCw className="h-6 w-6 animate-spin text-muted-foreground" />
-              </div>
-            ) : filtered.length === 0 ? (
-              <div className="text-center py-12 text-muted-foreground">
-                <Calendar className="h-10 w-10 mx-auto mb-3 opacity-50" />
-                <p className="text-sm">Nessuna richiesta trovata</p>
-              </div>
-            ) : (
-              <div className="rounded-lg border border-border bg-card overflow-hidden">
-                <Table>
+              {loading ? (
+                <div className="flex justify-center py-12" role="status">
+                  <RefreshCw className="animate-spin" /><span className="sr-only">Caricamento richieste</span>
+                </div>
+              ) : filtered.length === 0 ? (
+                <div className="text-center py-12 text-muted-foreground" role="status">
+                  <Inbox className="mx-auto mb-3" />
+                  <p>{issue && !lastRefresh ? "Richieste non disponibili" : "Nessuna richiesta trovata"}</p>
+                  {(query || filterStatus !== "all") && <button className="underline min-h-11" onClick={() => {setSearch("");setFilterStatus("all");}}>Azzera filtri</button>}
+                </div>
+              ) : (
+                <Table className="desk-requests">
                   <TableHeader>
                     <TableRow>
                       <TableHead>Richiedente</TableHead>
-                      <TableHead className="hidden md:table-cell">Servizio</TableHead>
-                      <TableHead className="hidden lg:table-cell">Modalità</TableHead>
+                      <TableHead>Servizio</TableHead>
+                      <TableHead>Modalità</TableHead>
+                      <TableHead>Data</TableHead>
                       <TableHead>Stato</TableHead>
-                      <TableHead className="hidden sm:table-cell">Data</TableHead>
-                      <TableHead className="text-right">Azioni</TableHead>
+                      <TableHead><span className="sr-only">Dettagli</span></TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {filtered.map((req) => {
-                      const sc = statusConfig[req.status] ?? statusConfig.pending;
-                      return (
-                        <TableRow key={req.id}>
-                          <TableCell>
-                            <div className="space-y-0.5">
-                              <div className="flex items-center gap-1.5">
-                                <User className="h-3.5 w-3.5 text-muted-foreground" />
-                                <span className="font-medium text-sm">{req.full_name}</span>
-                              </div>
-                              <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                                <span className="flex items-center gap-1">
-                                  <Mail className="h-3 w-3" />{req.email}
-                                </span>
-                                <span className="items-center gap-1 hidden lg:flex">
-                                  <Phone className="h-3 w-3" />{req.phone}
-                                </span>
-                              </div>
-                            </div>
-                          </TableCell>
-                          <TableCell className="hidden md:table-cell">
-                            <span className="text-sm">{serviceLabels[req.service_type] ?? req.service_type}</span>
-                          </TableCell>
-                          <TableCell className="hidden lg:table-cell">
-                            <span className="text-sm">{modeLabels[req.consultation_mode] ?? req.consultation_mode}</span>
-                          </TableCell>
-                          <TableCell>
-                            <Badge variant={sc.variant}>{sc.label}</Badge>
-                          </TableCell>
-                          <TableCell className="hidden sm:table-cell text-xs text-muted-foreground">
-                            {new Date(req.created_at).toLocaleDateString("it-IT", {
-                              day: "2-digit", month: "short", year: "numeric",
-                            })}
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <div className="flex items-center gap-1 justify-end">
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-8 w-8"
-                                onClick={() => setViewingRequest(req)}
-                                title="Visualizza messaggio"
-                              >
-                                <Eye className="h-4 w-4" />
-                              </Button>
-                              <Select
-                                value={req.status}
-                                onValueChange={(val) => updateStatus(req.id, val)}
-                                disabled={updatingId === req.id}
-                              >
-                                <SelectTrigger className="w-32 h-8 text-xs">
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="pending">In attesa</SelectItem>
-                                  <SelectItem value="accepted">Accettata</SelectItem>
-                                  <SelectItem value="completed">Completata</SelectItem>
-                                  <SelectItem value="rejected">Rifiutata</SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
+                    {filtered.map(req => (
+                      <TableRow key={req.id}>
+                        <TableCell>
+                          <div className="desk-person">
+                            <span aria-hidden>{req.full_name.trim().split(/\s+/).slice(0,2).map(n => n[0]).join("").toUpperCase()}</span>
+                            <div><strong>{req.full_name}</strong><small>{req.email}</small><small>{req.phone}</small></div>
+                          </div>
+                        </TableCell>
+                        <TableCell>{serviceLabels[req.service_type] ?? req.service_type}</TableCell>
+                        <TableCell><span className="desk-mode">
+                          {req.consultation_mode === "webcall" ? <Video/> : <MapPin/>}
+                          {modeLabels[req.consultation_mode] ?? req.consultation_mode}
+                        </span></TableCell>
+                        <TableCell>{new Date(req.created_at).toLocaleDateString("it-IT",{day:"2-digit",month:"short",year:"numeric"})}</TableCell>
+                        <TableCell>
+                          <Select value={req.status} onValueChange={value => updateStatus(req.id, value)}
+                            disabled={!!updatingId}>
+                            <SelectTrigger className="desk-state" data-state-key={req.status}
+                              aria-label={"Stato di " + req.full_name + ", " + (statusConfig[req.status]?.label ?? req.status)}>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {Object.entries(statusConfig).map(([key,{label}]) => <SelectItem key={key} value={key}>{label}</SelectItem>)}
+                            </SelectContent>
+                          </Select>
+                        </TableCell>
+                        <TableCell>
+                          <button className="desk-open" onClick={() => setViewingRequest(req)}
+                            title="Visualizza messaggio" aria-label={"Dettagli richiesta di " + req.full_name}>
+                            <ChevronRight size={19}/>
+                          </button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
                   </TableBody>
                 </Table>
-              </div>
-            )}
+              )}
+              {lastRefresh && !loading && <footer><span role="status">{filtered.length} di {requests.length} richieste</span>
+                <span>Aggiornato alle {lastRefresh.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})}</span>
+              </footer>}
+            </section>
 
             <Dialog open={!!viewingRequest} onOpenChange={() => setViewingRequest(null)}>
-              <DialogContent className="max-w-lg">
+              <DialogContent className="desk-detail" aria-describedby={undefined}>
                 <DialogHeader>
                   <DialogTitle className="flex items-center gap-2">
                     <MessageSquare className="h-5 w-5" />
@@ -340,7 +344,7 @@ const Dashboard = () => {
                 </DialogHeader>
                 {viewingRequest && (
                   <div className="space-y-4">
-                    <div className="grid grid-cols-2 gap-3 text-sm">
+                    <div className="grid sm:grid-cols-2 gap-3 text-sm">
                       <div>
                         <p className="text-muted-foreground text-xs">Nome</p>
                         <p className="font-medium">{viewingRequest.full_name}</p>
@@ -398,8 +402,8 @@ const Dashboard = () => {
           </TabsContent>
           <TabsContent value="archive"><ArchiveManager /></TabsContent>
           <TabsContent value="assessment"><AssessmentStats /></TabsContent>
-        </Tabs>
-      </main>
+        </main>
+      </Tabs>
     </div>
   );
 };
