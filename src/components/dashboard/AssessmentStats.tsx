@@ -11,6 +11,8 @@ const labels = {
 };
 type Counts = Record<keyof typeof labels | "risk", number> & { topics: Topic[] };
 
+const countLabels = ["Sì", "In parte", "No", "Non so", "Totale"];
+
 function Topics({ topics }: { topics: Topic[] }) {
   const { rows, comparable } = rankTopics(topics);
   if (!rows.some(row => row.total)) return <p>Ancora nessun dato per domanda.</p>;
@@ -21,16 +23,16 @@ function Topics({ topics }: { topics: Topic[] }) {
       : "Domande in ordine di compilazione. La classifica si attiva con almeno 10 risposte per domanda e campioni della stessa dimensione."}</p>
     <p className="text-sm">«Sì» vale 2 punti, «In parte» 1. «No» e «Non so» valgono 0. Un «Non so» indica incertezza sulla risposta. Verifichi il dato prima di concludere che manchi un controllo.</p>
     <div role="region" aria-label="Risultati per domanda" tabIndex={0} className="overflow-x-auto">
-      <table className="w-full text-right text-sm tabular-nums">
+      <table className="topic-table w-full text-right text-sm tabular-nums">
         <caption className="text-left py-3">Conteggi per risposta e media su 2 punti</caption>
         <thead><tr className="border-b bg-muted">
-          {["Ambito","Media","Sì","In parte","No","Non so","Totale"].map((name,i) =>
+          {["Ambito","Media", ...countLabels].map((name,i) =>
             <th scope="col" key={name} className={"p-3 whitespace-nowrap " + (!i ? "text-left" : "")}>{name}</th>)}
         </tr></thead>
         <tbody>{rows.map(row => <tr key={row.label} className="border-b">
           <th scope="row" className="p-3 text-left min-w-40 font-medium">{row.label}</th>
-          <td className="p-3 font-semibold">{row.total ? row.mean.toFixed(2).replace(".", ",") : "—"}</td>
-          {[row.yes,row.partial,row.no,row.unknown,row.total].map((n,i) => <td key={i} className="p-3">{n}</td>)}
+          <td data-label="Media" className="p-3 font-semibold">{row.total ? row.mean.toFixed(2).replace(".", ",") : "—"}</td>
+          {[row.yes,row.partial,row.no,row.unknown,row.total].map((n,i) => <td key={i} data-label={countLabels[i]} className="p-3">{n}</td>)}
         </tr>)}</tbody>
       </table>
     </div>

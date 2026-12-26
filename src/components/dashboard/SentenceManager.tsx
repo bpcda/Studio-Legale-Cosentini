@@ -220,10 +220,10 @@ const SentenceManager = () => {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="manager-bar flex items-center justify-between">
         <h2 className="text-sm font-medium text-foreground">Sentenze Commentate</h2>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={fetchSentences} disabled={loading}>
+          <Button variant="outline" size="sm" aria-label="Aggiorna elenco" onClick={fetchSentences} disabled={loading}>
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} />
           </Button>
           {editingId ? (
@@ -231,7 +231,7 @@ const SentenceManager = () => {
           ) : (
             <Button size="sm" onClick={() => setShowForm(!showForm)} className="gap-1.5">
               <Plus className="h-4 w-4" />
-              Nuova
+              {showForm ? "Annulla" : "Nuova sentenza"}
             </Button>
           )}
         </div>
@@ -371,10 +371,10 @@ const SentenceManager = () => {
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-1">
-                      <Button variant="ghost" size="sm" onClick={() => startEdit(s)} className="text-muted-foreground hover:text-foreground">
+                      <Button variant="ghost" size="sm" aria-label={`Modifica ${s.title}`} onClick={() => startEdit(s)} className="text-muted-foreground hover:text-foreground">
                         <Pencil className="h-4 w-4" />
                       </Button>
-                      <Button variant="ghost" size="sm" onClick={() => deleteSentence(s.id)} className="text-muted-foreground hover:text-destructive">
+                      <Button variant="ghost" size="sm" aria-label={`Elimina ${s.title}`} onClick={() => deleteSentence(s.id)} className="text-muted-foreground hover:text-destructive">
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
