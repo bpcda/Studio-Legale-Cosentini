@@ -27,11 +27,17 @@ const files = new Map(staticPaths.map(path => [path, file(path + ".html")]));
 const shell = file("/private.html");
 const missing = file("/404.html");
 
+async function hasArchive(load) {
+  const result = await load("attestati-e-pubblicazioni").catch(() => null);
+  return Boolean(result?.pages.get("/attestati-e-pubblicazioni")?.length);
+}
+
 async function sitemap(load) {
   const urls = new Map([...staticPaths, "/lo-studio"].map(path => [path, null]));
   for (const { pages, dates } of await Promise.all(sections.map(load))) {
     for (const path of pages.keys()) urls.set(path, dates.get(path));
   }
+  if (await hasArchive(load)) urls.set("/attestati-e-pubblicazioni", null);
   const lines = [...urls].map(([path, date]) =>
     `  <url><loc>${origin}${path}</loc>${date ? "<lastmod>" + date + "</lastmod>" : ""}</url>`);
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -89,6 +95,7 @@ export function site(config = publicConfig) {
       if (professionalPaths.includes(path)) {
         if (upgrade || (!json && raw !== path)) return redirect(path);
         // Keep links current even after withdrawals. Static HTML is the outage fallback.
+        const archive = path === profile && hasArchive(load);
         const team = path === profile ? load("lo-studio").catch(() => null) : null;
         let readings = [];
         try {
@@ -105,7 +112,7 @@ export function site(config = publicConfig) {
         }
         const members = (await team)?.pages.get("/lo-studio");
         const photo = members?.find(m => /^(?:avv\.\s+)?sergio\s+cosentini$/i.test(m.full_name.trim()))?.photo_url || undefined;
-        const data = { readings, photo };
+        const data = { readings, photo, hasArchive: await archive };
         if (json) {
           res.setHeader("X-Robots-Tag", "noindex");
           return await send(JSON.stringify(data), "application/json");
@@ -121,7 +128,7 @@ export function site(config = publicConfig) {
       }
 
       if (json) res.setHeader("X-Robots-Tag", "noindex");
-      if (path === "/" || path === "/lo-studio" || /^\/(articoli|sentenze-commentate)(\/[\w.-]+)?$/.test(path)) {
+      if (path === "/" || path === "/attestati-e-pubblicazioni" || path === "/lo-studio" || /^\/(articoli|sentenze-commentate)(\/[\w.-]+)?$/.test(path)) {
         const { pages, redirects: legacy } = await load(path === "/" ? "articoli" : path.split("/")[1]);
         if (!json && legacy.has(path)) return redirect(legacy.get(path));
         if (pages.has(path)) {

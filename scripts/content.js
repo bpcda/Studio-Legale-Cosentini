@@ -54,6 +54,7 @@ async function list(env, collection, revisionsOnly = false) {
     if (revisionsOnly) url.searchParams.append("queries[]", JSON.stringify({method: "select", values: ["$id","$updatedAt"]}));
     if (docs.length) query("cursorAfter", docs.at(-1).$id);
     const res = await fetch(url, { headers: { "X-Appwrite-Project": project, "Cache-Control": "no-cache" }, cache: "no-store", signal: AbortSignal.timeout(8000) });
+    if (collection === "archive" && res.status === 404 && (await res.json()).type === "collection_not_found") return [];
     if (!res.ok) throw Error(collection + " HTTP " + res.status);
     const { total, documents } = await res.json();
     docs.push(...documents);
@@ -117,6 +118,14 @@ function entry(section, doc) {
 
 function prepare(section, docs) {
   const pages = new Map(), dates = new Map(), redirects = new Map();
+  if (section === "attestati-e-pubblicazioni") {
+    const rows = docs.map(({ $id, category, year, title, source, detail, link, fileId, format }) => ({
+      $id, category, year, title, source, detail, link: safeUrl(link),
+      fileId: /^[a-zA-Z0-9_-]+$/.test(fileId || "") ? fileId : null, format,
+    })).sort((a,b) => b.year - a.year || a.title.localeCompare(b.title,"it"));
+    pages.set("/" + section, rows);
+    return { pages, dates, redirects };
+  }
   if (section === "lo-studio") {
     pages.set("/lo-studio", docs.sort((a,b) => a.display_order - b.display_order)
       .map(({ $id, full_name, role_title, short_description, long_description, email, phone, photo_url }) =>
@@ -158,7 +167,7 @@ function prepare(section, docs) {
   return { pages, dates, redirects };
 }
 
-const collections = { articoli: "articles", "sentenze-commentate": "commented_sentences", "lo-studio": "team_members" };
+const collections = { "attestati-e-pubblicazioni": "archive", articoli: "articles", "sentenze-commentate": "commented_sentences", "lo-studio": "team_members" };
 const revision = docs => JSON.stringify(docs.map(d => [d.$id, d.$updatedAt]));
 
 // Always consult Appwrite before reusing a snapshot, including after a deletion.

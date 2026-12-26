@@ -422,3 +422,37 @@ body:has(.cookie-bar) .site-footer { padding-bottom: 10rem; }
   .cookie-bar:has(button:only-child) { flex-direction: row; align-items: center; }
   .cookie-bar div:has(button:only-child) { width: auto; }
 }
+
+/* Archivio professionale */
+.dossier { max-width: 1260px; padding-block: 36px var(--space); }
+.dossier header { display: flex; align-items: center; justify-content: space-between; padding-block: clamp(44px,5vw,82px); }
+.dossier h1 { font-size: clamp(50px,6.6vw,104px); margin-block: .32em; }
+.dossier h1 em { display: block; }
+.dossier .text-link, .record span, .original { color: var(--bronze); }
+.papers { position: relative; width: 37%; aspect-ratio: 1.48; margin-right: 3%; }
+.papers img { position: absolute; max-width: 83%; max-height: 92%; right: 0; top: 0; transform: rotate(7deg); box-shadow: 0 8px 26px #16213724; }
+.papers img:first-child { z-index: 1; left: 0; top: auto; bottom: 0; transform: rotate(-6deg); }
+.catalog { display: flex; align-items: center; flex-wrap: wrap; gap: 0 2em; border-block: 1px solid var(--ink); }
+.catalog button { min-height: 52px; border-block: 3px solid transparent; }
+.catalog button[aria-pressed=true] { border-bottom-color: var(--bronze); color: var(--bronze); font-weight: 600; }
+.catalog span { margin-left: auto; color: var(--muted-text); font-size: 14px; }
+.dossier section { display: grid; grid-template-columns: 13% 1fr 18%; gap: 3%; padding-block: 38px; border-bottom: 1px solid var(--line); }
+.volume { font: italic 500 42px/1 var(--serif); }
+.record span { font-size: 12px; text-transform: uppercase; letter-spacing: .14em; font-weight: 600; }
+.record h2 { font: 500 clamp(29px,2.7vw,46px)/1.08 var(--serif); margin: 10px 0 16px; }
+.record p { color: var(--muted-text); line-height: 1.65; }
+.original { justify-self: end; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; font-size: 14px; }
+.original img { max-height: 110px; box-shadow: 0 3px 12px #16213722; }
+.original span { display: flex; gap: 6px; }
+.original:hover span, .catalog button:hover { text-decoration: underline; }
+.dossier > .text-link { margin-top: 40px; }
+@media(max-width: 760px) {
+  .dossier header { display: block; }
+  .papers { width: 72%; max-width: 310px; margin: 30px auto 0; }
+  .catalog { font-size: 14px; gap: 0 16px; }
+  .catalog span { margin-left: 0; }
+  .dossier section { grid-template-columns: 1fr auto; gap: 16px; padding-block: 26px; }
+  .record { grid-column: 1/-1; }
+  .original { grid-area: 1/2; min-height: 44px; }
+  .original img { display: none; }
+}

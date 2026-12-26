@@ -3,6 +3,8 @@ import { ArrowUpRight } from "lucide-react";
 import SEO, { BASE_URL } from "@/components/SEO";
 import { usePublicPage } from "@/hooks/usePublicPage";
 import { profile, procurement, compliance, review } from "@/lib/pages";
+import { archivePath } from "@/lib/archive";
+
 const pages = {
   [profile]: {
     heading: "Avv. Sergio Cosentini",
@@ -40,7 +42,7 @@ const pages = {
 export default function Professional({ path }: { path: string }) {
   const { heading, description, intro, sections } = pages[path];
   const person = path === profile;
-  const { data } = usePublicPage<{ photo?: string; readings: { path: string; title: string }[] }>();
+  const { data } = usePublicPage<{ photo?: string; hasArchive: boolean; readings: { path: string; title: string }[] }>();
   const { photo, readings } = data ?? {};
   const url = BASE_URL + path;
   const parent = person ? { title: "Lo Studio", path: "/lo-studio" } : { title: "Competenze", path: "/#servizi" };
@@ -83,6 +85,7 @@ export default function Professional({ path }: { path: string }) {
             </section>
           ))}
           <aside className="more-links">
+            {person && data?.hasArchive && <Link to={archivePath}>Attestati e pubblicazioni</Link>}
             <h2>{person ? "Competenze" : "Professionista"}</h2>
             {person ? [compliance, procurement].map(to => <Link key={to} to={to}>{pages[to].heading}</Link>)
               : <Link to={profile}>Avv. Sergio Cosentini</Link>}

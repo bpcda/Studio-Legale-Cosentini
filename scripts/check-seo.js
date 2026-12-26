@@ -26,6 +26,9 @@ const paths = [...xml.window.document.querySelectorAll("loc")].map(loc => {
 });
 const slugs = JSON.parse(readFileSync("seo/slugs.json", "utf8"));
 const expected = ["/","/lo-studio","/articoli","/sentenze-commentate","/privacy-policy","/cookie-policy","/consulenza","/contatti", ...professionalPaths];
+const archive = "/attestati-e-pubblicazioni";
+if (paths.includes(archive)) expected.push(archive);
+else assert.match((await get(archive)).body, /noindex/);
 assert.equal(paths.length, new Set(paths).size);
 for (const path of expected) assert.ok(paths.includes(path));
 for (const path of paths) assert.ok(expected.includes(path) || /^\/(articoli|sentenze-commentate)\/[a-z0-9-]+$/.test(path));

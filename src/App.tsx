@@ -8,6 +8,8 @@ import { AuthProvider } from "@/hooks/useAuth";
 import CookieBanner from "@/components/CookieBanner";
 import SiteLayout from "./components/SiteLayout";
 import { professionalPaths, showProfiles } from "./lib/pages";
+import Archive from "./pages/Archive";
+import { archivePath } from "./lib/archive";
 import Professional from "./pages/Professional";
 import Index from "./pages/Index.tsx";
 import Consulenza from "./pages/Consulenza.tsx";
@@ -40,6 +42,7 @@ const App = ({ path, data }: { path: string; data?: unknown }) => {
           <Routes>
             <Route element={<SiteLayout />}>
               <Route path="/" element={<Index />} />
+              <Route path={archivePath} element={<Archive />} />
               <Route path="/contatti" element={<Consulenza contacts />} />
               {showProfiles && professionalPaths.map(path =>
                 <Route key={path} path={path} element={<Professional path={path} />} />

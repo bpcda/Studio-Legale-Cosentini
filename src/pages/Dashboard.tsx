@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/dialog";
 import logoCosentini from "@/assets/logo-cosentini.png";
 import SentenceManager from "@/components/dashboard/SentenceManager";
+import ArchiveManager from "@/components/dashboard/ArchiveManager";
 import TeamManager from "@/components/dashboard/TeamManager";
 import ArticleManager from "@/components/dashboard/ArticleManager";
 import SEO from "@/components/SEO";
@@ -177,7 +178,7 @@ const Dashboard = () => {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
         <Tabs defaultValue="consulenze" className="space-y-6">
-          <TabsList>
+          <TabsList className="h-auto flex flex-wrap w-fit">
             <TabsTrigger value="consulenze" className="gap-1.5">
               <MessageSquare className="h-4 w-4" />
               Consulenze
@@ -194,6 +195,7 @@ const Dashboard = () => {
               <Users className="h-4 w-4" />
               Team
             </TabsTrigger>
+            <TabsTrigger value="archive">Attestati e pubblicazioni</TabsTrigger>
           </TabsList>
 
           <TabsContent value="consulenze" className="space-y-6">
@@ -391,6 +393,7 @@ const Dashboard = () => {
           <TabsContent value="team">
             <TeamManager />
           </TabsContent>
+          <TabsContent value="archive"><ArchiveManager /></TabsContent>
         </Tabs>
       </main>
     </div>

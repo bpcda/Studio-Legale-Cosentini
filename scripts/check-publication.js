@@ -7,7 +7,7 @@ import { publicationId } from "../src/lib/publication.js";
 
 // Standalone local Appwrite double. Browser writes are intercepted, never sent.
 const articles = [], sentences = [];
-const collections = { articles, commented_sentences: sentences, team_members: [] };
+const collections = { archive: [], articles, commented_sentences: sentences, team_members: [] };
 let offline = false;
 const cms = createServer((req, res) => {
   const url = new URL(req.url, "http://localhost");
@@ -90,6 +90,16 @@ try {
   assert.ok(!(await read("/sitemap.xml")).includes(path));
   sentences.push({ ...doc, $id:publicationId("Sentenza prova"), comment:"<p>Commento locale</p>" });
   assert.match(await read("/sentenze-commentate/" + sentences[0].$id), /<p>Commento locale<\/p>/);
+  const archivePath = "/attestati-e-pubblicazioni";
+  const profilePath = "/avv-sergio-cosentini";
+  assert.ok(!(await read(profilePath)).includes('href="' + archivePath + '"'));
+  assert.ok(!(await read("/sitemap.xml")).includes(archivePath));
+  collections.archive.push({ $id: "local", $updatedAt: now, title: "Test archivio", source: "Test", year: 2020, category: "Attestati" });
+  assert.ok((await read(profilePath)).includes('href="' + archivePath + '"'));
+  assert.ok((await read("/sitemap.xml")).includes(archivePath));
+  assert.ok((await read(archivePath)).includes("Test archivio"));
+  collections.archive.pop();
+  assert.ok(!(await read(profilePath)).includes('href="' + archivePath + '"'));
   const member = { $id: "local", full_name: "Avv. Sergio Cosentini" };
   collections.team_members.push(member);
   for (const version of [1, 2]) {
