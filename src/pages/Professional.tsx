@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight } from "lucide-react";
 import SEO, { BASE_URL } from "@/components/SEO";
 import { usePublicPage } from "@/hooks/usePublicPage";
-import { profile, procurement, compliance, review } from "@/lib/pages";
+import { assessment, profile, procurement, compliance, review } from "@/lib/pages";
 import { archivePath } from "@/lib/archive";
 
 const pages = {
@@ -74,6 +74,7 @@ export default function Professional({ path }: { path: string }) {
           {person && photo && <img className="portrait-main mx-auto mb-6 w-full object-contain"
             src={photo} alt="Avv. Sergio Cosentini" />}
           <h1>{heading}</h1>
+          {path === compliance && <Link to={assessment} className="text-link">Autovalutazione 231 <ArrowUpRight aria-hidden /></Link>}
           <Link to="/consulenza" className="text-link">Richiedi una consulenza <ArrowUpRight aria-hidden /></Link>
         </header>
         <div>

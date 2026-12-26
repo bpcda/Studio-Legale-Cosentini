@@ -456,3 +456,76 @@ body:has(.cookie-bar) .site-footer { padding-bottom: 10rem; }
   .original { grid-area: 1/2; min-height: 44px; }
   .original img { display: none; }
 }
+
+/* Autovalutazione del Modello 231 */
+.assessment { max-width: 1240px; padding-block: 36px var(--space); }
+.assessment header, .assessment form { display: grid; grid-template-columns: 1fr 1.65fr; gap: 7%; }
+.assessment header { grid-template-columns: 1.6fr 1fr; align-items: end; padding-block: var(--space); border-bottom: 1px solid var(--line); }
+.assessment header > p { font: 500 clamp(24px,2.1vw,34px)/1.24 var(--serif); }
+.assessment h1 { margin-top: .25em; font-size: clamp(42px,5.65vw,92px); }
+.assessment h1 em, .assessment legend span { color: var(--bronze); }
+.assessment h2 { font: 500 clamp(32px,3.1vw,48px)/1.1 var(--serif); }
+.assessment > h2 { margin: 42px 0 24px; }
+.routes231 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.routes231 button { text-align: left; padding: clamp(18px,2vw,34px); border: 1px solid var(--line); display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+.routes231 button:hover { border-color: var(--bronze); }
+.routes231 button[aria-pressed=true], .assessment button[type=submit] { color: var(--paper); background: var(--ink); }
+.routes231 span { font: 600 clamp(24px,2.15vw,34px)/1.1 var(--serif); }
+.routes231 small { font-size: 15px; }
+.routes231 svg { grid-area: 1/2/3; font-size: 22px; color: var(--bronze); }
+.routes231 [aria-pressed=true] svg { color: var(--gold); transform: rotate(90deg); }
+.assessment .fine { margin-top: 20px; font-size: 15px; line-height: 1.65; color: var(--muted-text); }
+.assessment .fine svg { display: inline; margin-right: .4em; vertical-align: text-bottom; }
+.assessment .notice { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 24px; }
+.assessment form { margin-top: 48px; border-top: 1px solid var(--ink); padding-top: 38px; }
+.assessment .guide { align-self: start; position: sticky; top: calc(var(--header) + 32px); }
+.guide p, .outcome p, .outcome ul { margin-top: 16px; line-height: 1.7; }
+.assessment fieldset { min-width: 0; border-bottom: 1px solid var(--line); margin-bottom: 28px; padding-bottom: 22px; }
+.assessment legend { display: flex; gap: 16px; font-weight: 500; font-size: 19px; line-height: 1.45; margin-bottom: 14px; }
+.assessment legend span { flex: none; white-space: nowrap; font: italic 600 26px/1 var(--serif); }
+.assessment label { display: flex; align-items: center; min-height: 46px; cursor: pointer; gap: 10px; }
+.assessment input { flex-shrink: 0; width: 18px; height: 18px; accent-color: var(--ink); }
+.answers { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; }
+.answers label { justify-content: center; border: 1px solid #948d80; }
+.assessment label:has(input:checked) { color: var(--bronze); font-weight: 600; }
+.answers label:has(:checked) { background: #f3eadb; border-color: var(--bronze); }
+.checks label { padding-block: 8px; }
+.assessment .sector { display: block; margin-bottom: 32px; }
+.sector select { display: block; width: 100%; padding: 14px; background: white; border: 1px solid #948d80; margin-top: 8px; }
+.assessment .actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.assessment button[type=submit] { display: flex; align-items: center; gap: 24px; padding: 16px 24px; }
+.assessment button[type=reset] { min-height: 44px; text-decoration: underline; }
+.assessment :is(input, select, button, .outcome):focus-visible { outline: 3px solid var(--bronze); outline-offset: 3px; }
+.assessment :is(input,select,button,.outcome,#percorso) { scroll-margin-block: calc(var(--header) + 105px) 140px; }
+.assessment [role=alert] { color: #8b241c; margin-bottom: 10px; }
+.outcome { margin: 40px 0; border-top: 2px solid var(--bronze); padding: 20px 0; }
+.outcome h2, .outcome .text-link { margin-top: 20px; }
+.outcome h3 { margin-top: 28px; font: 600 30px/1.1 var(--serif); }
+.outcome ul { list-style: disc; padding-left: 1.2em; }
+.outcome li { margin-bottom: 8px; }
+.risk-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-top: 24px; }
+.risk-line progress { appearance: none; width: 100%; border: 0; background: var(--line); height: 6px; }
+.risk-line progress::-webkit-progress-bar { background: var(--line); }
+.risk-line progress::-webkit-progress-value { background: var(--bronze); }
+.risk-line progress::-moz-progress-bar { background: var(--bronze); }
+@media(max-width: 920px) {
+  .assessment header, .assessment form, .routes231 { grid-template-columns: 1fr; gap: 20px; }
+  .assessment .guide { position: static; }
+  .assessment header { padding-block: 36px; }
+  .assessment h1 { font-size: clamp(36px,9vw,66px); }
+  .assessment > h2 { margin-top: 30px; }
+}
+@media(max-width: 580px) {
+  .answers { grid-template-columns: 1fr 1fr; }
+  .assessment legend { font-size: 17px; gap: 10px; }
+  .assessment .actions { justify-content: center; gap: 6px; }
+  .assessment button[type=submit] { width: 100%; justify-content: space-between; padding-inline: 14px; gap: 4px; }
+}
+.assessment :is(fieldset, .sector, #percorso, .outcome) { scroll-margin-top: calc(var(--header) + 32px); }
+.assessment .stats-choice { margin-bottom: 20px; align-items: baseline; }
+.outcome .invitation { background: var(--ink); color: var(--paper); padding: clamp(20px,3vw,36px); margin-block: 28px; }
+.invitation h3 { margin-top: 0; }
+.invitation .text-link { color: var(--gold); text-align: left; }
+.invitation small { display: block; margin-top: 6px; font-size: 14px; }
+.consultation .summary231 { padding: 18px; background: var(--paper); border-left: 2px solid var(--bronze); }
+.consultation .summary231 input { min-height: auto; width: 18px; height: 18px; accent-color: var(--ink); }

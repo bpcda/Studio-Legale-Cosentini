@@ -1,3 +1,5 @@
+import { ExecutionMethod } from "appwrite";
+import AssessmentStats from "@/components/dashboard/AssessmentStats";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
@@ -121,7 +123,7 @@ const Dashboard = () => {
             }),
             true,
             "/",
-            "POST" as any
+            ExecutionMethod.POST
           )
           .catch((err) => console.error("Status email error:", err));
       }
@@ -196,6 +198,7 @@ const Dashboard = () => {
               Team
             </TabsTrigger>
             <TabsTrigger value="archive">Attestati e pubblicazioni</TabsTrigger>
+            <TabsTrigger value="assessment">Statistiche 231</TabsTrigger>
           </TabsList>
 
           <TabsContent value="consulenze" className="space-y-6">
@@ -394,6 +397,7 @@ const Dashboard = () => {
             <TeamManager />
           </TabsContent>
           <TabsContent value="archive"><ArchiveManager /></TabsContent>
+          <TabsContent value="assessment"><AssessmentStats /></TabsContent>
         </Tabs>
       </main>
     </div>

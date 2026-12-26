@@ -4,7 +4,7 @@ import SEO from "@/components/SEO";
 import PublicationList from "@/components/PublicationList";
 import { usePublicPage } from "@/hooks/usePublicPage";
 import { authorPath } from "@/lib/editorial";
-import { compliance, procurement, showProfiles } from "@/lib/pages";
+import { assessment, compliance, procurement, showProfiles } from "@/lib/pages";
 import type { ArticleCard } from "@/lib/editorial";
 import portraitSmall from "@/assets/sergio-napoli-1100.webp";
 import portrait from "@/assets/sergio-napoli.webp";
@@ -85,6 +85,7 @@ export default function Index() {
               </summary>
               <p>{description}
                 {showProfiles && path && <Link className="text-link" to={path}>Approfondisci <ArrowRight aria-hidden /></Link>}
+                {path === compliance && <Link className="text-link" to={assessment}>Autovalutazione 231 <ArrowRight aria-hidden /></Link>}
               </p>
             </details>
           ))}

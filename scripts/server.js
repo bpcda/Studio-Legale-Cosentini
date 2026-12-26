@@ -1,3 +1,4 @@
+import { assessmentStats } from "./assessment-stats.js";
 import { createServer } from "node:http";
 import { readFileSync, readdirSync } from "node:fs";
 import { extname } from "node:path";
@@ -48,6 +49,7 @@ ${lines.join("\n")}
 
 export function site(config = publicConfig) {
   const load = createContent(config);
+  const stats = assessmentStats(config);
   return createServer(async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     if (review) res.setHeader("X-Robots-Tag", "noindex, nofollow");
@@ -67,6 +69,7 @@ export function site(config = publicConfig) {
       res.end(req.method === "HEAD" ? undefined : body);
     }
     try {
+      if (req.url === "/api/assessment") return await stats(req, send);
       if (!["GET", "HEAD"].includes(req.method)) return await send("Method not allowed", "text/plain", 405);
       const url = new URL(req.url, origin);
       const raw = url.pathname;

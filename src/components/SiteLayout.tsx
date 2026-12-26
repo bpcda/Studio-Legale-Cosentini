@@ -48,7 +48,10 @@ function Navigation() {
   );
 }
 
+// Single-use handoff between routes. Never put the answers in history or URL parameters.
+export type ConsultationDraft = { current: string };
 export default function SiteLayout() {
+  const draft = useRef("");
   const { pathname, hash } = useLocation();
   const navigationType = useNavigationType();
   useEffect(() => {
@@ -59,7 +62,7 @@ export default function SiteLayout() {
     <div className="studio-site">
       <a className="skip" href="#contenuto">Vai al contenuto</a>
       <header className="site-header"><Navigation key={pathname} /></header>
-      <main id="contenuto" tabIndex={-1}><Outlet /></main>
+      <main id="contenuto" tabIndex={-1}><Outlet context={draft} /></main>
       <footer className="site-footer">
         <div className="measure">
           <div className="foot-cols">

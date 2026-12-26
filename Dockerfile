@@ -8,8 +8,8 @@ ARG VITE_APPWRITE_PROJECT_ID
 RUN npm run build && npm prune --omit=dev --offline \
     && mkdir -p /runtime/scripts /runtime/src/lib /runtime/seo \
     && mv package.json node_modules dist dist-ssr /runtime/ \
-    && cp scripts/server.js scripts/html.js scripts/content.js /runtime/scripts/ \
-    && cp src/lib/publication.js /runtime/src/lib/ \
+    && cp scripts/assessment-stats.js scripts/server.js scripts/html.js scripts/content.js /runtime/scripts/ \
+    && cp src/lib/assessment-score.js src/lib/publication.js /runtime/src/lib/ \
     && cp seo/*.json seo/*.txt /runtime/seo/
 
 FROM node:24-alpine

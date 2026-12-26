@@ -33,6 +33,14 @@ const PrivacyPolicy = () => {
               <li>Dati relativi alla richiesta di consulenza: tipologia di servizio, modalità preferita, messaggio</li>
               <li>Dati di navigazione: indirizzo IP, tipo di browser, pagine visitate (tramite cookie tecnici)</li>
             </ul>
+            <p className="text-sm mt-3 text-muted-foreground">
+              L’autovalutazione 231 avviene nel browser. Se si aderisce alle statistiche interne, il server
+              elabora le dieci risposte del test sul Modello per aggiornare i conteggi per domanda e per esito.
+              Per il percorso rischi conta solo le compilazioni. Le statistiche non contengono schede individuali.
+              Per limitare gli invii ripetuti, il server usa per circa dieci minuti in memoria codici temporanei
+              derivati dall’indirizzo IP e da un identificativo casuale dell’invio. Solo se si sceglie di includere le risposte e si invia il modulo,
+              il riepilogo viene conservato con la richiesta di consulenza e comunicato allo Studio anche via email.
+            </p>
           </section>
 
           <section>

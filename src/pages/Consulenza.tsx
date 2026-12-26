@@ -1,6 +1,7 @@
 import { officeLocation, officeVisits } from "@/lib/office";
-import { Link } from "react-router-dom";
-import { useRef, useState } from "react";
+import type { ConsultationDraft } from "@/components/SiteLayout";
+import { Link, useOutletContext } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
 import { ExecutionMethod } from "appwrite";
 import SEO from "@/components/SEO";
 import { Send, Video, MapPin, Phone, Mail } from "lucide-react";
@@ -38,6 +39,10 @@ const serviceTypes = [
 const messageGuide = "Descriva brevemente la questione e il tipo di assistenza che cerca.";
 
 const Consulenza = ({ contacts = false }: { contacts?: boolean }) => {
+  const draft = useOutletContext<ConsultationDraft>();
+  const [summary, setSummary] = useState(() => contacts ? "" : draft.current);
+  const [include, setInclude] = useState(false);
+  useEffect(() => { draft.current = ""; }, [draft]);
   const [feedback, setFeedback] = useState("");
   const lastSent = useRef(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -45,8 +50,8 @@ const Consulenza = ({ contacts = false }: { contacts?: boolean }) => {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [serviceType, setServiceType] = useState("");
-  const [message, setMessage] = useState("");
+  const [serviceType, setServiceType] = useState(summary ? "231" : "");
+  const [message, setMessage] = useState(summary ? "Vorrei un confronto sul Modello 231 della mia impresa." : "");
   const [consultationMode, setConsultationMode] = useState<string>("webcall");
 
   const validPhone = /^\+?[0-9 ()-]+$/.test(phone.trim()) && /^\d{6,15}$/.test(phone.replace(/\D/g, ""));
@@ -83,7 +88,7 @@ const Consulenza = ({ contacts = false }: { contacts?: boolean }) => {
       email: email.trim(),
       phone: phone.trim(),
       service_type: serviceType,
-      message: message.trim(),
+      message: message.trim() + (include && summary && serviceType === "231" ? "\n\n" + summary : ""),
       consultation_mode: consultationMode,
       status: "pending",
     };
@@ -119,6 +124,8 @@ const Consulenza = ({ contacts = false }: { contacts?: boolean }) => {
       lastSent.current = Date.now();
       setFeedback("Richiesta inviata. Lo Studio la contatterà per concordare data e orario. L’appuntamento non è ancora confermato.");
       recordRequest();
+      setInclude(false);
+      setSummary("");
       setFullName("");
       setEmail("");
       setPhone("");
@@ -265,7 +272,7 @@ const Consulenza = ({ contacts = false }: { contacts?: boolean }) => {
 
               <div className="space-y-2">
                 <Label htmlFor="serviceType">Tipo di servizio *</Label>
-                <Select value={serviceType} onValueChange={setServiceType} required>
+                <Select value={serviceType} onValueChange={value => { setServiceType(value); setInclude(false); }} required>
                   <SelectTrigger id="serviceType" aria-label="Tipo di servizio">
                     <SelectValue placeholder="Seleziona il tipo di consulenza" />
                   </SelectTrigger>
@@ -295,6 +302,23 @@ const Consulenza = ({ contacts = false }: { contacts?: boolean }) => {
                 />
                 <p id="message-help" className="text-sm">Almeno 10 caratteri. Eviti dati sensibili o riservati.</p>
               </div>
+
+              {summary && serviceType === "231" && (
+                <div className="summary231 space-y-3 text-sm">
+                  <label className="flex items-center gap-3 cursor-pointer">
+                    <input type="checkbox" className="shrink-0" checked={include} disabled={isSubmitting}
+                      onChange={event => setInclude(event.target.checked)} />
+                    Includi le risposte nel messaggio (facoltativo)
+                  </label>
+                  <details>
+                    <summary className="cursor-pointer underline">Leggi il riepilogo</summary>
+                    <p className="whitespace-pre-line mt-3">{summary}</p>
+                  </details>
+                  <p aria-live="polite">{include
+                    ? "Con l’invio, lo Studio riceverà il riepilogo anche via email e lo conserverà insieme alla richiesta."
+                    : "Il riepilogo resterà escluso dalla richiesta."}</p>
+                </div>
+              )}
 
               <div className="space-y-3">
                 <Label id="mode-label">Modalità di consulenza preferita *</Label>
