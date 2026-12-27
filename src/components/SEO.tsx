@@ -1,3 +1,5 @@
+import logo from "@/assets/logo-cosentini.png";
+import portrait from "@/assets/sergio-napoli.webp";
 import { officeAddress } from "@/lib/office";
 import { authorPath } from "@/lib/editorial";
 import { Helmet } from "react-helmet-async";
@@ -6,6 +8,39 @@ const SITE_NAME = "Studio Legale Cosentini";
 export const BASE_URL = "https://www.cosentini.it";
 const DEFAULT_DESCRIPTION =
   "Studio Legale Cosentini a Napoli. Consulenza sui Modelli 231 e assistenza in diritto amministrativo e civile, recupero crediti, trust e wealth management.";
+
+// Only exact editorial titles match. An editor's change immediately takes precedence.
+const shortTitles = new Map<string, string>(
+[
+  [
+    "La responsabilità amministrativa ex D.Lgs. 231/2001 nel trasporto merci su strada: profili di rischio, modelli organizzativi e centralità di un OdV competente e proattivo",
+    "D.Lgs. 231 e trasporto merci su strada: il ruolo dell’OdV"
+  ],
+  [
+    "Il divieto di riposo settimanale regolare in cabina tra diritto dell’Unione e responsabilità da reato degli enti: profili applicativi in chiave D.Lgs. 231/2001",
+    "Riposo settimanale in cabina tra diritto UE e D.Lgs. 231"
+  ],
+  [
+    "Riforma del D.Lgs. 231/2001: più garanzie per l’ente, ma anche una nuova responsabilità sostanziale per l’Organismo di Vigilanza",
+    "Riforma 231 e responsabilità dell’Organismo di Vigilanza"
+  ],
+  [
+    "La responsabilità 231 nel trasporto merci su strada: quando il rischio è strutturale e l’Organismo di Vigilanza fa la differenza",
+    "Trasporto merci e rischio strutturale nella responsabilità 231"
+  ],
+  [
+    "Modello 231 e reati tributari: tre controlli tra fornitori, fatture e pagamenti",
+    "Modello 231 e reati tributari: tre controlli"
+  ],
+  [
+    "Cass. pen., Sez. IV, 25 febbraio 2026, n. 7563: quando il “piccolo contesto” agricolo smaschera il Modello 231 solo cartolare",
+    "Modello 231 in agricoltura: Cassazione n. 7563/2026"
+  ],
+  [
+    "Le misure cautelari reali: sequestro preventivo e periculum in mora",
+    "Sequestro preventivo e periculum in mora"
+  ]
+]);
 
 function personSchema(person: { name: string; image?: string }) {
   const path = authorPath(person.name);
@@ -40,12 +75,20 @@ const SEO = ({
   noindex = false,
   jsonLd,
 }: SEOProps) => {
-  const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} — Avvocati a Napoli`;
+  const display = title && (shortTitles.get(title) || title);
+  const fullTitle = !display ? `${SITE_NAME} — Avvocati a Napoli`
+    : display.length > 33 ? display : `${display} | ${SITE_NAME}`;
+  const custom = image && /^https:\/\//i.test(image) ? image : undefined;
+  const social = new URL(custom || portrait, BASE_URL).href;
+  const alt = "Avv. Sergio Cosentini";
   const url = `${BASE_URL}${path}`;
 
   const organizationLd = {
     "@context": "https://schema.org",
     "@type": "LegalService",
+    "@id": BASE_URL + "/#studio",
+    logo: new URL(logo, BASE_URL).href,
+    image: new URL(portrait, BASE_URL).href,
     name: SITE_NAME,
     url: BASE_URL,
     description: DEFAULT_DESCRIPTION,
@@ -59,14 +102,18 @@ const SEO = ({
     telephone: "+390817511775",
     email: "avvocato@cosentini.it",
     slogan: "Rem tene, verba sequentur",
-    serviceType: [
-      "Modelli organizzativi 231",
-      "Diritto Civile",
-      "Diritto Amministrativo",
-      "Recupero Crediti",
-      "Trust",
-      "Wealth Management",
-    ],
+    hasOfferCatalog: path === "/" ? {
+      "@type": "OfferCatalog",
+      name: "Competenze",
+      itemListElement: [
+        "Modello 231 e Organismo di Vigilanza", "Diritto amministrativo e appalti pubblici",
+        "Diritto civile", "Recupero crediti", "Trust & Wealth Management",
+        "Custodia e amministrazione giudiziaria",
+      ].map(name => ({
+        "@type": "Offer",
+        itemOffered: { "@type": "Service", name, serviceType: name },
+      })),
+    } : undefined,
   };
 
   const defaultJsonLd = type === "article" && articleDate
@@ -79,7 +126,7 @@ const SEO = ({
         dateModified: articleModified && Date.parse(articleModified) >= Date.parse(articleDate) ? articleModified : undefined,
         datePublished: articleDate,
         ...(articleAuthor && { author: personSchema({ name: articleAuthor }) }),
-        publisher: { "@type": "Organization", name: SITE_NAME },
+        publisher: organizationLd,
         url,
       }
     : organizationLd;
@@ -103,10 +150,14 @@ const SEO = ({
       <meta property="og:site_name" content={SITE_NAME} />
       <meta property="og:locale" content="it_IT" />
 
-      {image && <meta property="og:image" content={new URL(image, BASE_URL).href} />}
-      {image && <meta name="twitter:image" content={new URL(image, BASE_URL).href} />}
+      <meta property="og:image" content={social} />
+      <meta property="og:image:alt" content={alt} />
+      {!custom && <meta property="og:image:width" content="1672" />}
+      {!custom && <meta property="og:image:height" content="941" />}
+      <meta name="twitter:image" content={social} />
+      <meta name="twitter:image:alt" content={alt} />
       {/* Twitter */}
-      <meta name="twitter:card" content="summary" />
+      <meta name="twitter:card" content={custom ? "summary" : "summary_large_image"} />
       <meta name="twitter:title" content={fullTitle} />
       <meta name="twitter:description" content={description} />
 

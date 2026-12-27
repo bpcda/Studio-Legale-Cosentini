@@ -4,13 +4,12 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import { officeLocation, officeVisits } from "@/lib/office";
 import { measurementEnabled } from "@/lib/consent";
 import emblem from "@/assets/sc.svg";
-import LegalRankBadge from "./LegalRankBadge";
 
 export function Brand() {
   return (
     <Link to="/" className="brand" aria-label="Studio Legale Cosentini, homepage">
       <img src={emblem} width="74" height="44" alt="" />
-      <span>Studio Legale<strong>Cosentini</strong></span>
+      <span>Studio Legale{" "}<strong>Cosentini</strong></span>
     </Link>
   );
 }
@@ -83,7 +82,7 @@ export default function SiteLayout() {
           </div>
           <div className="foot-legal">
             <p>{"© " + new Date().getFullYear() + " Studio Legale Cosentini. Tutti i diritti riservati."}</p>
-            {pathname === "/" && <LegalRankBadge style="compact" className="rank" />}
+            {pathname === "/" && <a className="rank" href="https://legalrank.it/b/studio-legale-cosentini/" rel="noreferrer">Profilo su LegalRank ↗</a>}
             <div className="policy-links">
               <Link to="/privacy-policy">Privacy Policy</Link>
               <Link to="/cookie-policy">Cookie Policy</Link>

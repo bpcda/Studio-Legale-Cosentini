@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Route, Routes } from "react-router-dom";
+import { Outlet, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -36,7 +36,6 @@ const App = ({ path, data }: { path: string; data?: unknown }) => {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
         <TooltipProvider>
           <Toaster />
           <Sonner />
@@ -58,14 +57,15 @@ const App = ({ path, data }: { path: string; data?: unknown }) => {
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
               <Route path="/cookie-policy" element={<CookiePolicy />} />
             </Route>
-            <Route path="/login" element={<Login />} />
-            <Route path="/dashboard" element={<Suspense fallback={null}><Dashboard /></Suspense>} />
+            <Route element={<AuthProvider><Outlet /></AuthProvider>}>
+              <Route path="/login" element={<Login />} />
+              <Route path="/dashboard" element={<Suspense fallback={null}><Dashboard /></Suspense>} />
+            </Route>
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
           <CookieBanner />
         </TooltipProvider>
-      </AuthProvider>
     </QueryClientProvider>
   );
 };

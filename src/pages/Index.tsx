@@ -55,7 +55,7 @@ export default function Index() {
       <section className="hero" aria-labelledby="name">
         <img className="portrait" src={portrait} srcSet={`${portraitSmall} 1100w, ${portrait} 1672w`}
           sizes="(max-width: 719px) clamp(800px, 240vw, 1155px), (max-width: 960px) 960px, 100vw"
-          width="1672" height="941" alt="Avv. Sergio Cosentini" loading="eager" />
+          width="1672" height="941" alt="Avv. Sergio Cosentini" loading="eager" {...{ fetchpriority: "high" }} />
         <div className="measure">
           <p className="rubric">Napoli</p>
           <h1 id="name">Studio Legale <em>Cosentini</em></h1>

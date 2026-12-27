@@ -55,7 +55,7 @@ async function sendEmail({ apiKey, to, subject, html, replyTo }) {
     },
     body: JSON.stringify(body),
   });
-  return { ok: res.ok, data: await res.json().catch(() => ({})) };
+  return { ok: res.ok };
 }
 
 export default async ({ req, res, log, error }) => {
@@ -63,7 +63,13 @@ export default async ({ req, res, log, error }) => {
     const payload = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
     const { full_name, email, phone, service_type, message, consultation_mode } = payload;
 
-    if (!full_name || !email || !phone || !service_type || !message || !consultation_mode) {
+    if (typeof full_name !== "string" || !full_name.trim() || full_name.length > 200 || /[\r\n]/.test(full_name) ||
+        typeof email !== "string" || email.length > 255 || !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email) ||
+        typeof phone !== "string" || phone.length > 50 || !/^\+?[0-9 ()-]+$/.test(phone) ||
+        !/^\d{6,15}$/.test(phone.replace(/\D/g, "")) ||
+        typeof message !== "string" || message.trim().length < 10 || message.length > 5000 ||
+        typeof service_type !== "string" || !Object.hasOwn(serviceLabels, service_type) ||
+        typeof consultation_mode !== "string" || !Object.hasOwn(modeLabels, consultation_mode)) {
       return res.json({ success: false, error: "Tutti i campi sono obbligatori" }, 400);
     }
 
@@ -106,19 +112,19 @@ export default async ({ req, res, log, error }) => {
     `;
 
     const [studioResult, confirmResult] = await Promise.all([
-      sendEmail({ apiKey: RESEND_API_KEY, to: [STUDIO_EMAIL], subject: `Richiesta consulenza: ${serviceName} — ${full_name}`, html: studioHtml, replyTo: email }),
+      sendEmail({ apiKey: RESEND_API_KEY, to: [STUDIO_EMAIL], subject: "Nuova richiesta di consulenza", html: studioHtml, replyTo: email }),
       sendEmail({ apiKey: RESEND_API_KEY, to: [email], subject: `Conferma richiesta di consulenza — Studio Legale Cosentini`, html: confirmHtml, replyTo: STUDIO_EMAIL }),
     ]);
 
     if (!studioResult.ok && !confirmResult.ok) {
-      error("Both emails failed: " + JSON.stringify({ studioResult, confirmResult }));
+      error("Both emails failed");
       return res.json({ success: false, error: "Failed to send emails" }, 500);
     }
 
-    log(`Emails sent for ${email}`);
+    log("Consultation notification processed");
     return res.json({ success: true });
-  } catch (err) {
-    error("Function error: " + (err?.message || String(err)));
+  } catch {
+    error("Function error");
     return res.json({ success: false, error: "Internal server error" }, 500);
   }
 };

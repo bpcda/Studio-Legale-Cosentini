@@ -407,7 +407,6 @@ html:has(.cookie-bar) { scroll-padding-bottom: 11rem; }
 .reading .prose, .reading h1, .more-links { overflow-wrap: anywhere; }
 .policy-links { display: flex; align-items: center; gap: 20px; }
 .policy-links > *, .foot-cols a:not(.brand) { padding-block: 8px; }
-.rank .lr-badge-embed, .rank .lr-badge-embed a > div { max-width: 100%; }
 .rank { max-width: 100%; grid-template-columns: minmax(0, 1fr); min-height: 80px; display: grid; place-items: center; }
 body:has(.cookie-bar) .site-footer { padding-bottom: 10rem; }
 @media (max-width: 860px) {

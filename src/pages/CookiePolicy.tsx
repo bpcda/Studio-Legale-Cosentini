@@ -1,10 +1,11 @@
+import { measurementEnabled } from "@/lib/consent";
 import { Link } from "react-router-dom";
 import SEO from "@/components/SEO";
 
 const CookiePolicy = () => {
   return (
     <div className="page-body">
-      <SEO title="Cookie Policy" description="Informativa sull'uso dei cookie dello Studio Legale Cosentini." path="/cookie-policy" />
+      <SEO title="Cookie Policy" description="Cookie tecnici e preferenze di navigazione sul sito dello Studio Legale Cosentini. Come gestire i cookie e le impostazioni del browser." path="/cookie-policy" />
 
       <div className="max-w-4xl mx-auto px-6 py-12">
         <h1 className="text-3xl font-semibold text-foreground tracking-tight mb-2">
@@ -43,7 +44,9 @@ const CookiePolicy = () => {
               <div>
                 <h3 className="text-sm font-medium text-foreground mb-1">Cookie analitici (opzionali)</h3>
                 <p className="text-sm leading-relaxed text-muted-foreground">
-                  Questo sito attualmente non utilizza cookie analitici di terze parti. Qualora venissero implementati in futuro, il banner di consenso verrà aggiornato di conseguenza e sarà richiesto il consenso esplicito dell'utente prima della loro installazione.
+                  {measurementEnabled
+                    ? "Con il consenso, Google Analytics 4 tramite Google Tag Manager misura le visite a pagine selezionate e le richieste inviate. La scelta è conservata nel browser e vale 180 giorni. Per revocarla, apri Preferenze cookie in fondo alla pagina e scegli Solo necessari."
+                    : "Questo sito attualmente non utilizza cookie analitici di terze parti."}
                 </p>
               </div>
 
@@ -72,10 +75,15 @@ const CookiePolicy = () => {
                 </thead>
                 <tbody className="text-muted-foreground">
                   <tr className="border-t border-border">
-                    <td className="px-4 py-2">Supabase</td>
+                    <td className="px-4 py-2">Appwrite</td>
                     <td className="px-4 py-2">Autenticazione e database</td>
                     <td className="px-4 py-2">Tecnico</td>
                   </tr>
+                  {measurementEnabled && <tr className="border-t border-border">
+                    <td className="px-4 py-2">Google Analytics 4 e Tag Manager</td>
+                    <td className="px-4 py-2">Statistiche su visite e richieste</td>
+                    <td className="px-4 py-2">Facoltativo</td>
+                  </tr>}
                 </tbody>
               </table>
             </div>

@@ -1,3 +1,4 @@
+import { key, keyPath } from "./indexnow.js";
 import { assessmentStats } from "./assessment-stats.js";
 import { createServer } from "node:http";
 import { readFileSync, readdirSync } from "node:fs";
@@ -23,6 +24,12 @@ const assets = new Map();
 for (const path of ["/robots.txt", "/llms.txt", "/favicon.ico", "/placeholder.svg",
   ...readdirSync("dist/assets").map(name => "/assets/" + name)]) {
   assets.set(path, file(path));
+}
+try {
+  const value = file(keyPath);
+  if (value.equals(Buffer.from(key))) assets.set(keyPath, value);
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
 }
 const files = new Map(staticPaths.map(path => [path, file(path + ".html")]));
 const shell = file("/private.html");
@@ -54,6 +61,7 @@ export function site(config = publicConfig) {
     res.setHeader("Cache-Control", "no-store");
     if (review) res.setHeader("X-Robots-Tag", "noindex, nofollow");
     res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Referrer-Policy", "no-referrer");
     async function send(body, type = "text/html", status = 200) {
       res.statusCode = status;
       res.setHeader("Content-Type", type + (/^text|^application\/(json|xml)/.test(type) ? "; charset=utf-8" : ""));
@@ -71,6 +79,11 @@ export function site(config = publicConfig) {
     try {
       if (req.url === "/api/assessment") return await stats(req, send);
       if (!["GET", "HEAD"].includes(req.method)) return await send("Method not allowed", "text/plain", 405);
+      // Reject non-literal paths before URL normalisation can turn them into an allowed file.
+      const target = req.url.split("?")[0];
+      if (!target.startsWith("/") || target.startsWith("//") || /\\|%2e|%2f|%5c|(?:^|\/)\.{1,2}(?:\/|$)/i.test(target)) {
+        return await send(missing, "text/html", 404);
+      }
       const url = new URL(req.url, origin);
       const raw = url.pathname;
       const host = req.headers.host?.split(":")[0].toLowerCase();
@@ -85,6 +98,12 @@ export function site(config = publicConfig) {
         if (raw.startsWith("/assets/")) res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
         return await send(assets.get(raw), mime[extname(raw)] || "application/octet-stream");
       }
+      if (raw === "/measurement.html") {
+        if (upgrade) return redirect(raw);
+        res.setHeader("X-Robots-Tag", "noindex, nofollow");
+        res.setHeader("Content-Security-Policy", "default-src 'none'; script-src https://www.googletagmanager.com; connect-src https://*.google-analytics.com https://www.googletagmanager.com; img-src https://*.google-analytics.com https://www.googletagmanager.com; frame-ancestors 'self'; base-uri 'none'; form-action 'none'");
+        return await send('<!doctype html><html lang="it"><title>Statistiche</title><body id="measurement"></body></html>');
+      }
       if (raw === "/sitemap.xml") {
         if (upgrade) return redirect(raw);
         return await send(await sitemap(load), "application/xml");
@@ -98,7 +117,7 @@ export function site(config = publicConfig) {
       if (professionalPaths.includes(path)) {
         if (upgrade || (!json && raw !== path)) return redirect(path);
         // Keep links current even after withdrawals. Static HTML is the outage fallback.
-        const archive = path === profile && hasArchive(load);
+        const archive = hasArchive(load);
         const team = path === profile ? load("lo-studio").catch(() => null) : null;
         let readings = [];
         try {
@@ -150,7 +169,7 @@ export function site(config = publicConfig) {
   });
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const port = Number(process.env.PORT || 80);
   site().listen(port, process.env.HOST || "0.0.0.0", () => console.log("Studio Cosentini listening on", port));
 }

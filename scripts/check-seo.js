@@ -87,6 +87,21 @@ for (const path of paths) {
     const portrait = card.querySelector("img");
     assert.equal(person.image, portrait ? new URL(portrait.src, origin).href : undefined);
   }
+  const social = one('meta[property="og:image"]').content;
+  assert.ok(social.startsWith("https://"));
+  assert.equal(one('meta[name="twitter:image"]').content, social);
+  assert.ok(one('meta[property="og:image:alt"]').content);
+  assert.ok(one('meta[property="og:type"]').content);
+  assert.equal(doc.querySelectorAll("img:not([alt])").length, 0);
+  if (path === "/") {
+    assert.equal(ld.serviceType, undefined);
+    assert.equal(ld.hasOfferCatalog.itemListElement.length, 6);
+    for (const offer of ld.hasOfferCatalog.itemListElement) {
+      assert.equal(offer.itemOffered["@type"], "Service");
+      assert.ok(doc.body.textContent.includes(offer.itemOffered.serviceType));
+    }
+    assert.equal(one(".portrait").getAttribute("fetchpriority"), "high");
+  }
   const heading = one("h1").textContent.trim();
   if (path.split("/").length === 3) {
     assert.equal(ld["@type"], "Article");

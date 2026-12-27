@@ -1,35 +1,50 @@
 import { afterEach, expect, it, vi } from "vitest";
 
-afterEach(() => {
+afterEach(async () => {
+  vi.restoreAllMocks();
+  const consent = await import("@/lib/consent");
+  consent.remember("rejected");
   vi.unstubAllEnvs();
   vi.resetModules();
   localStorage.clear();
-  document.getElementById("studio-gtm")?.remove();
-  delete window.dataLayer;
+  history.replaceState(null, "", "/");
 });
 
+const frame = () => document.querySelector("iframe");
 it("keeps measurement disabled by default even if consent was stored", async () => {
   vi.stubEnv("VITE_MEASUREMENT", "false");
-  const { remember, startMeasurement, recordRequest } = await import("@/lib/consent");
+  const { remember } = await import("@/lib/consent");
   remember("accepted");
-  startMeasurement();
-  recordRequest();
-  expect(window.dataLayer).toBeUndefined();
-  expect(document.getElementById("studio-gtm")).toBeNull();
+  expect(frame()).toBeNull();
 });
 
-it("requires fresh consent, loads GTM once and records only the event", async () => {
+it("requires fresh consent and removes the tag context on withdrawal", async () => {
   vi.stubEnv("VITE_MEASUREMENT", "true");
   localStorage.setItem("cookie_consent", "accepted");
-  const { remember, startMeasurement, recordRequest } = await import("@/lib/consent");
-  startMeasurement();
-  expect(window.dataLayer).toBeUndefined();
+  localStorage.setItem("studio_measurement_v1", "accepted");
+  const { remember, syncMeasurement } = await import("@/lib/consent");
+  syncMeasurement();
+  expect(frame()).toBeNull();
   remember("accepted");
-  startMeasurement();
-  startMeasurement();
-  recordRequest();
+  syncMeasurement();
+  expect(document.querySelectorAll("iframe")).toHaveLength(1);
+  document.cookie = "_ga_TEST=abc; path=/";
   remember("rejected");
-  recordRequest();
-  expect(window.dataLayer).toHaveLength(2);
-  expect(window.dataLayer?.[1]).toEqual({ event: "generate_lead" });
+  expect(document.cookie).not.toContain("_ga_TEST");
+  expect(frame()).toBeNull();
+});
+
+it("fails closed with blocked storage, unapproved pages and URLs", async () => {
+  vi.stubEnv("VITE_MEASUREMENT", "true");
+  const { remember, syncMeasurement } = await import("@/lib/consent");
+  remember("accepted");
+  for (const path of ["/login", "/dashboard", "/autovalutazione-231", "/articoli", "/?email=test", "/#private", "/?utm_source=other"]) {
+    history.replaceState(null, "", path);
+    syncMeasurement();
+    expect(frame()).toBeNull();
+  }
+  history.replaceState(null, "", "/");
+  vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => { throw Error("blocked"); });
+  remember("accepted");
+  expect(frame()).toBeNull();
 });

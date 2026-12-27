@@ -1,9 +1,10 @@
+import { measurementEnabled } from "@/lib/consent";
 import SEO from "@/components/SEO";
 
 const PrivacyPolicy = () => {
   return (
     <div className="page-body">
-      <SEO title="Privacy Policy" description="Informativa sulla privacy dello Studio Legale Cosentini ai sensi del GDPR." path="/privacy-policy" />
+      <SEO title="Privacy Policy" description="Come lo Studio Legale Cosentini tratta i dati del modulo di contatto e dell’autovalutazione 231 e come esercitare i propri diritti." path="/privacy-policy" />
 
       <div className="max-w-4xl mx-auto px-6 py-12">
         <h1 className="text-3xl font-semibold text-foreground tracking-tight mb-2">
@@ -51,6 +52,7 @@ const PrivacyPolicy = () => {
             <ul className="list-disc pl-5 text-sm text-muted-foreground space-y-1">
               <li><strong className="text-foreground">Gestione delle richieste di consulenza:</strong> elaborazione, riscontro e gestione delle richieste pervenute tramite il modulo di contatto (base giuridica: esecuzione di misure precontrattuali, art. 6(1)(b) GDPR).</li>
               <li><strong className="text-foreground">Adempimento di obblighi legali:</strong> conformità a normative fiscali, antiriciclaggio e professionali (base giuridica: obbligo legale, art. 6(1)(c) GDPR).</li>
+              {measurementEnabled && <li><strong>Statistiche facoltative.</strong> Con il consenso (art. 6, par. 1, lett. a GDPR), Google Analytics 4 tramite Google Tag Manager misura visite a pagine selezionate e invii riusciti. La misurazione può comportare il trattamento di identificativi del browser, dati tecnici e provenienza della visita. Si può revocare il consenso da Preferenze cookie senza pregiudicare i trattamenti precedenti.</li>}
               <li><strong className="text-foreground">Funzionamento del sito web:</strong> garantire la corretta navigazione e sicurezza del sito (base giuridica: legittimo interesse, art. 6(1)(f) GDPR).</li>
             </ul>
           </section>

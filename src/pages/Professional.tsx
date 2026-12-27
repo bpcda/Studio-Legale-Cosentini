@@ -47,7 +47,7 @@ export default function Professional({ path }: { path: string }) {
   const url = BASE_URL + path;
   const parent = person ? { title: "Lo Studio", path: "/lo-studio" } : { title: "Competenze", path: "/#servizi" };
   const trail = [{ title: "Home", path: "/" }, parent, { title: heading, path }];
-  const firm = { "@type": "LegalService", name: "Studio Legale Cosentini", url: BASE_URL + "/" };
+  const firm = { "@id": BASE_URL + "/#studio", "@type": "LegalService", name: "Studio Legale Cosentini", url: BASE_URL + "/" };
   const entity = person
     ? { "@type": "Person", name: "Sergio Cosentini", jobTitle: "Avvocato", worksFor: firm, image: photo }
     : { "@type": "Service", name: heading, provider: firm };
@@ -86,7 +86,7 @@ export default function Professional({ path }: { path: string }) {
             </section>
           ))}
           <aside className="more-links">
-            {person && data?.hasArchive && <Link to={archivePath}>Attestati e pubblicazioni</Link>}
+            {data?.hasArchive && <Link to={archivePath}>Attestati e pubblicazioni</Link>}
             <h2>{person ? "Competenze" : "Professionista"}</h2>
             {person ? [compliance, procurement].map(to => <Link key={to} to={to}>{pages[to].heading}</Link>)
               : <Link to={profile}>Avv. Sergio Cosentini</Link>}

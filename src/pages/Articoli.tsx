@@ -9,7 +9,7 @@ export default function Articoli() {
     <div className="archive measure page-body">
       <SEO
         title="Articoli e Pubblicazioni"
-        description="Articoli, pubblicazioni e approfondimenti giuridici a cura dello Studio Legale Cosentini."
+        description="Articoli dello Studio Legale Cosentini sui Modelli 231, il ruolo dell’Organismo di Vigilanza e la responsabilità degli enti."
         path="/articoli"
       />
       <h1>Articoli e approfondimenti</h1>

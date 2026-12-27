@@ -59,7 +59,9 @@ export default async ({ req, res, log, error }) => {
     const payload = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
     const { full_name, email, service_type, new_status } = payload;
 
-    if (!full_name || !email || !new_status) {
+    if (typeof full_name !== "string" || !full_name.trim() || full_name.length > 200 || /[\r\n]/.test(full_name) ||
+        typeof email !== "string" || email.length > 255 || !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email) ||
+        typeof new_status !== "string" || !Object.hasOwn(statusMessages, new_status)) {
       return res.json({ success: false, error: "Campi obbligatori mancanti" }, 400);
     }
 
@@ -105,15 +107,14 @@ export default async ({ req, res, log, error }) => {
     });
 
     if (!r.ok) {
-      const data = await r.json().catch(() => ({}));
-      error("Resend API error: " + JSON.stringify(data));
+      error("Resend HTTP " + r.status);
       return res.json({ success: false, error: "Failed to send email" }, 500);
     }
 
-    log(`Status email sent to ${email} (${new_status})`);
+    log("Status notification processed");
     return res.json({ success: true });
-  } catch (err) {
-    error("Function error: " + (err?.message || String(err)));
+  } catch {
+    error("Function error");
     return res.json({ success: false, error: "Internal server error" }, 500);
   }
 };

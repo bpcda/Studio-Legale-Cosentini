@@ -9,7 +9,7 @@ export default function SentenzeCommentate() {
     <div className="archive measure page-body">
       <SEO
         title="Sentenze Commentate"
-        description="Raccolta di sentenze rilevanti con analisi e commento a cura dello Studio Legale Cosentini."
+        description="Sentenze commentate dallo Studio Legale Cosentini. Consulta le decisioni, leggi le analisi e approfondisci i temi giuridici trattati."
         path="/sentenze-commentate"
       />
       <h1>Sentenze commentate</h1>

@@ -17,7 +17,6 @@ import {
   databases,
   functions,
   isConfigured,
-  ID,
   Permission,
   Role,
   DB_ID,
@@ -44,6 +43,9 @@ const Consulenza = ({ contacts = false }: { contacts?: boolean }) => {
   const [include, setInclude] = useState(false);
   useEffect(() => { draft.current = ""; }, [draft]);
   const [feedback, setFeedback] = useState("");
+  const fromAssessment = useRef(Boolean(summary));
+  const retry = useRef<{ body: string; id: string }>();
+  const sending = useRef(false);
   const lastSent = useRef(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -74,13 +76,14 @@ const Consulenza = ({ contacts = false }: { contacts?: boolean }) => {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!isValid || isSubmitting) return;
+    if (!isValid || sending.current || isSubmitting) return;
     if (new FormData(e.currentTarget).get("website") || Date.now() - lastSent.current < 60000) {
       setFeedback("Invio sospeso. Attenda un minuto prima di riprovare.");
       return;
     }
     setFeedback("");
 
+    sending.current = true;
     setIsSubmitting(true);
 
     const payload = {
@@ -97,11 +100,13 @@ const Consulenza = ({ contacts = false }: { contacts?: boolean }) => {
       if (!isConfigured) throw new Error("Modulo non configurato");
       await ensureSession();
 
-      // Store the request. Per-document permissions: only admins can read/update/delete.
-      await databases.createDocument(
+      // A lost response must not create another request on an identical retry.
+      const body = JSON.stringify(payload);
+      if (retry.current?.body !== body) retry.current = { body, id: crypto.randomUUID() };
+      const saved = await databases.createDocument(
         DB_ID,
         COLLECTIONS.consultation_requests,
-        ID.unique(),
+        retry.current.id,
         payload,
         [
           Permission.read(Role.label("admin")),
@@ -110,6 +115,7 @@ const Consulenza = ({ contacts = false }: { contacts?: boolean }) => {
         ]
       );
 
+      retry.current = undefined;
       // Fire-and-forget email notification
       functions
         .createExecution(
@@ -123,7 +129,9 @@ const Consulenza = ({ contacts = false }: { contacts?: boolean }) => {
 
       lastSent.current = Date.now();
       setFeedback("Richiesta inviata. Lo Studio la contatterà per concordare data e orario. L’appuntamento non è ancora confermato.");
-      recordRequest();
+      try {
+        if (!fromAssessment.current) recordRequest(saved.$id);
+      } catch { /* Optional measurement must never change the outcome of a saved request. */ }
       setInclude(false);
       setSummary("");
       setFullName("");
@@ -132,15 +140,20 @@ const Consulenza = ({ contacts = false }: { contacts?: boolean }) => {
       setServiceType("");
       setMessage("");
       setConsultationMode("webcall");
-    } catch {
+    } catch (error) {
+      if (error instanceof Error && "code" in error && error.code === 409) {
+        setFeedback("La richiesta potrebbe essere già registrata. Per conferma chiami lo 081 7511775.");
+        return;
+      }
       setFeedback("Richiesta non inviata. Riprovi oppure chiami lo 081 7511775.");
     } finally {
+      sending.current = false;
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="page-body consultation">
+    <div className="page-body consultation" data-assessment-draft={fromAssessment.current || undefined}>
       {contacts ? (
         <SEO title="Contatti e sede di Napoli" path="/contatti"
           description="Via Nuova del Campo 14, Napoli. Telefono 081 7511775, email avvocato@cosentini.it. Lo Studio riceve solo su appuntamento." />

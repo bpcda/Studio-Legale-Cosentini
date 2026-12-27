@@ -1,5 +1,5 @@
 import { archivePath } from "@/lib/archive";
-import { profile } from "@/lib/pages";
+import { profile, professionalPaths } from "@/lib/pages";
 import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "react-router-dom";
@@ -24,7 +24,8 @@ export function usePublicPage<T>() {
   useEffect(() => {
     // Events contain no trusted HTML. Always re-read the server's public view.
     const refresh = () => { void queries.invalidateQueries({ queryKey: ["page", path] }); };
-    const sources = path === profile ? [collection, COLLECTIONS.team_members, "archive"] : [collection];
+    const sources = path === profile ? [collection, COLLECTIONS.team_members, "archive"]
+      : professionalPaths.includes(path) ? [collection, "archive"] : [collection];
     const channel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(channelName) : null;
     if (channel) channel.onmessage = event => { if (sources.includes(event.data)) refresh(); };
     const unsubscribe = isConfigured

@@ -160,7 +160,7 @@ function prepare(section, docs) {
     const candidates = local.filter(item => item.id !== detail.id);
     const shared = item => item.tags.some(tag => tags.has(tag));
     detail.related = [...candidates.filter(shared), ...candidates.filter(item => !shared(item))]
-      .slice(0, 2).map(item => ({ title: item.title, path: "/" + section + "/" + item.slug }));
+      .slice(0, 3).map(item => ({ title: item.title, path: "/" + section + "/" + item.slug }));
   }
   pages.set("/" + section, cards);
   if (section === "articoli") pages.set("/", cards.slice(0, 6));

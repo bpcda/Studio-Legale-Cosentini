@@ -5,10 +5,12 @@ RUN npm ci --include=dev
 COPY . .
 ARG VITE_APPWRITE_ENDPOINT
 ARG VITE_APPWRITE_PROJECT_ID
+ARG VITE_MEASUREMENT=false
+ENV VITE_MEASUREMENT=${VITE_MEASUREMENT}
 RUN npm run build && npm prune --omit=dev --offline \
     && mkdir -p /runtime/scripts /runtime/src/lib /runtime/seo \
     && mv package.json node_modules dist dist-ssr /runtime/ \
-    && cp scripts/assessment-stats.js scripts/server.js scripts/html.js scripts/content.js /runtime/scripts/ \
+    && cp scripts/indexnow.js scripts/assessment-stats.js scripts/server.js scripts/html.js scripts/content.js /runtime/scripts/ \
     && cp src/lib/assessment-score.js src/lib/publication.js /runtime/src/lib/ \
     && cp seo/*.json seo/*.txt /runtime/seo/
 
